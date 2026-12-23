@@ -3,10 +3,12 @@
 # las herramientas de terceros, los binarios compilados y las corridas de prueba.
 /*
 !/.gitignore
+!/.gitattributes
 !/progress.md
 !/port/
 !/tools/
 !/analysis/
+!/actualizacion-nadal/
 
 # port: código fuente, scripts y escenarios
 /port/*
