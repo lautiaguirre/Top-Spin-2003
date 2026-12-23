@@ -1,0 +1,3 @@
+# saca y deja correr las escenas entre puntos
+17000~0/9000:A
+18500~0/9000:A

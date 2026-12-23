@@ -1,0 +1,3 @@
+# Smash bot (pad 2): runs to the net (stick down = towards the net from the far side) and hits power shots (A+RT held).
+6000~0/1000+1000:SD
+6000~0/900+600:A+RT

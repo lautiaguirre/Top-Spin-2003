@@ -1,0 +1,3 @@
+# drive bot: P1 deja la pelota a su izquierda (drive de zurdo)
+6000~0/700:A
+6350~0/1500+450:RIGHT

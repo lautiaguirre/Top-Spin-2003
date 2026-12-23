@@ -1,0 +1,6 @@
+# Menu after the match: RESULTS (A = continue) -> END OF EXHIBITION
+# (REPLAY MATCH / NEW MATCH / QUIT EXHIBITION) -> quit to the main menu.
+5000:A
+8000:DOWN
+10000:DOWN
+12000:A

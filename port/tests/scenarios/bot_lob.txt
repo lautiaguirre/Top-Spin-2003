@@ -1,0 +1,4 @@
+# Lob bot (pad 1): Y (lob) every 700 ms, A every 3 s (serve / skip scenes), random moves.
+6000~0/700:Y
+6300~0/3000:A
+6350~0/2500+600:RND

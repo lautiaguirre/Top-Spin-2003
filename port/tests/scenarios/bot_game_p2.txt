@@ -1,0 +1,3 @@
+# Passive game bot for pad 2: A every 2.5 s (serves, skips scenes) without moving, so pad 1 wins most
+# points and short test matches end sooner.
+6000~0/2500:A

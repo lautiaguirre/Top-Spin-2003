@@ -1,0 +1,4 @@
+# Game bot: presses A every 700 ms (serve, shots, skip cut-scenes/replays) and moves the
+# left stick in a random direction every 1.5 s. Times are ms since the first controller poll.
+6000~0/700:A
+6350~0/1500+700:RND

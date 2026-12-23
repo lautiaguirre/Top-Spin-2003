@@ -1,0 +1,48 @@
+# Lista blanca: solo se versiona el trabajo propio.
+# Quedan afuera la ISO, los datos y ejecutables del juego (con derechos de autor),
+# las herramientas de terceros, los binarios compilados y las corridas de prueba.
+/*
+!/.gitignore
+!/progress.md
+!/port/
+!/tools/
+!/analysis/
+
+# port: código fuente, scripts y escenarios
+/port/*
+!/port/*.bat
+!/port/*.ps1
+!/port/src/
+!/port/probe/
+!/port/tools/
+!/port/tests/
+/port/tests/*
+!/port/tests/*.py
+!/port/tests/*.ps1
+!/port/tests/scenarios/
+
+# port/tools: solo los scripts, sin modelos, texturas ni copias de archivos del juego
+/port/tools/**/assets/
+/port/tools/**/backup/
+/port/tools/**/base_v2/
+/port/tools/*.dds
+/port/tools/*.png
+
+# tools: scripts propios, sin Ghidra
+/tools/*
+!/tools/*.py
+!/tools/ghidra_scripts/
+
+# analysis: solo los listados de texto
+/analysis/*
+!/analysis/*.txt
+
+# Generados
+__pycache__/
+*.pyc
+*.exe
+*.dll
+*.obj
+*.pdb
+*.lib
+*.exp

@@ -1,0 +1,205 @@
+# game/TopSpin(Game).xbe: XDK API targets called from .text
+# D3D      va 001A7E40-001BBE30  targets  119  calls   1879
+# XACTENG  va 001BBE40-001C6A40  targets   29  calls     44
+# D3DX     va 001C6A40-001E0D58  targets    8  calls     14
+# XGRPH    va 001E0D60-001E3144  targets   10  calls     30
+# DSOUND   va 001E3160-002016E4  targets    7  calls      7
+# WMADEC   va 00201700-0021A77C  targets    1  calls      2
+# XPP      va 0021A780-0022213C  targets    8  calls     13
+# DOLBY    va 004234A0-0042A620  targets    0  calls      0
+
+[D3D]
+  001A7FB0  calls     4  e.g. from 000BCEEE 000C7DF9 00196FCE
+  001A7FF0  calls   108  e.g. from 000121A5 000121B5 0001237B
+  001A80D0  calls    11  e.g. from 00066730 0006C021 0006C2AD
+  001A8100  calls     3  e.g. from 00072217 0012E1BA 0012E78B
+  001A8139  calls     1  e.g. from 00198176
+  001A81B0  calls     1  e.g. from 000C791B
+  001A81F0  calls    24  e.g. from 0006C63B 0006C64E 0006C68C
+  001A8310  calls    10  e.g. from 0006C4E9 0006C4F8 00070F26
+  001A8340  calls    17  e.g. from 0006C504 0006C6A8 0006DE11
+  001A8380  calls     7  e.g. from 000665D6 0006E03B 0006E0FA
+  001A83B0  calls     1  e.g. from 0006F169
+  001A8400  calls     1  e.g. from 0019641D
+  001A84A0  calls     1  e.g. from 0006BF7B
+  001A8750  calls     3  e.g. from 00088433 00088446 000884BC
+  001A8800  calls     3  e.g. from 0006F090 00136704 0013672B
+  001A8A80  calls     1  e.g. from 0006F083
+  001A8BA0  calls     6  e.g. from 000C718F 001364CC 0013662D
+  001A8BF0  calls     3  e.g. from 00072286 001364DB 001968CD
+  001A8F20  calls    13  e.g. from 0006F028 0006F3FD 00070F3D
+  001A8F40  calls     9  e.g. from 0006F3F2 00070F35 000C7185
+  001A8F60  calls     6  e.g. from 0006C5E4 0006D18E 0006E779
+  001A9190  calls     1  e.g. from 001291A5
+  001A91C0  calls   109  e.g. from 000665FC 00066EB3 00068C9C
+  001A9370  calls     7  e.g. from 00066C0F 00068B1A 0006A709
+  001A9400  calls     1  e.g. from 00129179
+  001A9470  calls     1  e.g. from 00196429
+  001A9510  calls     1  e.g. from 00196446
+  001A9650  calls     2  e.g. from 0006BF2C 0006BFB8
+  001A9660  calls     4  e.g. from 0006F004 0006F010 0006F0DA
+  001A9B10  calls     1  e.g. from 0006F11A
+  001AA140  calls     2  e.g. from 0007844E 001397E4
+  001AA160  calls     4  e.g. from 0006CE6A 00078E3C 00135D31
+  001AA43A  calls     1  e.g. from 001A63B2
+  001AAA70  calls     6  e.g. from 0007494A 00074974 0007498C
+  001AAC45  calls     1  e.g. from 000B6FC0
+  001AAD50  calls     3  e.g. from 000C76CA 0012B449 00139C09
+  001AAE90  calls     2  e.g. from 00128395 0012918B
+  001AAEB0  calls     1  e.g. from 00128504
+  001AAF10  calls   506  e.g. from 00074B50 0007A5B6 0007A5CB
+  001AAF60  calls     1  e.g. from 00128513
+  001AB010  calls   226  e.g. from 0007457C 0007A51F 0007A5A1
+  001AB0F0  calls     2  e.g. from 00128521 001296D4
+  001AB130  calls     1  e.g. from 00129216
+  001AB160  calls    11  e.g. from 0006E3E3 0006E418 0006E431
+  001AB1F0  calls     1  e.g. from 00129167
+  001AB290  calls     2  e.g. from 00074926 000749B4
+  001AB3A0  calls    10  e.g. from 0006C8CC 0006CB0C 0006EEB0
+  001AB500  calls     1  e.g. from 0012B3A7
+  001AB610  calls    24  e.g. from 0006C937 0006CBB3 00074AD8
+  001AB780  calls     2  e.g. from 0012811F 001293EE
+  001AB7B0  calls   219  e.g. from 00066DB4 00066E0E 00066E29
+  001ABAB0  calls     5  e.g. from 0006EB81 000C7BF7 000C7D1B
+  001ABAF0  calls     6  e.g. from 0006EA37 0006EAAB 00070F1C
+  001ABB30  calls     2  e.g. from 00128149 00129414
+  001ABB80  calls    22  e.g. from 0006C927 0006CBA3 0006D4FC
+  001ABBF0  calls     2  e.g. from 00128206 001294BF
+  001ABC30  calls     2  e.g. from 0012819D 00129460
+  001ABC70  calls    10  e.g. from 0006C91A 0006CB5C 00078AC0
+  001ABCD0  calls     2  e.g. from 001282D8 0012957D
+  001ABD40  calls     2  e.g. from 00128302 001295A0
+  001ABDC0  calls    10  e.g. from 00068E17 0006DBAA 0006E91D
+  001ABE40  calls     2  e.g. from 00128245 001294F8
+  001ABEA0  calls    18  e.g. from 0006EB75 000C7BD8 000C7CF7
+  001ABEF0  calls     2  e.g. from 00128173 0012943A
+  001ABF50  calls     2  e.g. from 00128188 0012944D
+  001ABFD0  calls     2  e.g. from 00128134 00129401
+  001AC020  calls     3  e.g. from 00128453 00129673 0018CB48
+  001AC130  calls     6  e.g. from 0006EE26 0006EE43 0006EE60
+  001AC1A0  calls     5  e.g. from 0006CB6B 0007446C 00128466
+  001AC1E0  calls     3  e.g. from 00128479 0012968F 00139DA7
+  001ACA00  calls    40  e.g. from 0006C58D 0006C6E1 0006D9D2
+  001ACA90  calls     8  e.g. from 0006D9FF 0006DAC5 0006EC14
+  001ACB20  calls     3  e.g. from 0006DA9C 001281DC 00129499
+  001ACB90  calls     2  e.g. from 00128317 001295B0
+  001ACBC0  calls     2  e.g. from 0012832C 001295C0
+  001ACC30  calls     2  e.g. from 00128341 001295D0
+  001ACCA0  calls     2  e.g. from 00128356 001295E0
+  001ACCC0  calls     2  e.g. from 0012836B 001295F0
+  001ACCE0  calls     2  e.g. from 00128380 00129600
+  001ACD00  calls     6  e.g. from 0006D996 0006D9A1 00070E9B
+  001ACD30  calls     2  e.g. from 001282AE 00129557
+  001ACD60  calls     3  e.g. from 0006EDE6 0012826F 0012951E
+  001ACDE0  calls     2  e.g. from 00128284 00129531
+  001ACE30  calls     2  e.g. from 001282ED 00129590
+  001AE6D0  calls     1  e.g. from 0006AEBB
+  001AE710  calls     4  e.g. from 00066744 00075B5F 00075B8D
+  001AE760  calls    16  e.g. from 00066F91 000676CB 000681C5
+  001AF570  calls     5  e.g. from 0006C627 0006DE6A 0006DE7C
+  001B2A20  calls     4  e.g. from 0006C045 0006C083 0006C31A
+  001B2AB0  calls    24  e.g. from 0006BF0E 0006F039 0006F044
+  001B2AD0  calls     6  e.g. from 00076EAA 00076EC1 000773E7
+  001B4980  calls    13  e.g. from 0006CADB 00078B6C 0012C0D7
+  001B4AF0  calls     1  e.g. from 00128588
+  001B4C30  calls     4  e.g. from 00075EF6 00078B27 000C8292
+  001B4CD0  calls     2  e.g. from 0012CF82 0012D6DE
+  001B4F30  calls     4  e.g. from 000C839D 000C83DC 000C841E
+  001B4F70  calls     8  e.g. from 000C8088 000C80A0 000C80C6
+  001B4FD0  calls     1  e.g. from 000C7E39
+  001B5020  calls     2  e.g. from 000C7C1C 000C82A9
+  001B5060  calls     2  e.g. from 000C7C54 000C849C
+  001B50B0  calls    19  e.g. from 0006C34F 0006C3F4 00070AA3
+  001B5160  calls    14  e.g. from 00071F1E 00072043 0007231C
+  001B5170  calls    13  e.g. from 0006C4DB 00070F4A 000720F8
+  001B51C0  calls    10  e.g. from 0007236D 0007237D 000725B9
+  001B51F0  calls    45  e.g. from 000665AB 0006CA43 0006E019
+  001B5200  calls     4  e.g. from 00076101 00076361 00076719
+  001B5250  calls     3  e.g. from 00072E95 0007613B 000762E2
+  001B5260  calls     3  e.g. from 0006C01A 0006F5EF 000C869A
+  001B52A0  calls     2  e.g. from 0006F61A 000C8772
+  001B52C0  calls    11  e.g. from 00075D29 000786B7 000C776B
+  001B5310  calls     1  e.g. from 0012B497
+  001B5330  calls     1  e.g. from 00128C27
+  001B5370  calls     2  e.g. from 001283B5 00129197
+  001B5390  calls    25  e.g. from 0006C8E5 0006CB25 00074AE5
+  001B5590  calls    53  e.g. from 00073BC3 00073BFA 00073C31
+  001B5860  calls     1  e.g. from 000C7129
+  001B5870  calls     1  e.g. from 000C715B
+  001B5890  calls     1  e.g. from 000C7170
+  001B63A0  calls     3  e.g. from 0006D1A2 00088532 000E1AEE
+
+[D3DX]
+  001C6A40  calls     1  e.g. from 0006F539
+  001C6E57  calls     4  e.g. from 00072179 00072279 0007673D
+  001C6F80  calls     2  e.g. from 000729D1 00072BA1
+  001C70D3  calls     3  e.g. from 00071BD5 00071CC4 00071E5F
+  001C746F  calls     1  e.g. from 00075A4B
+  001C74D1  calls     1  e.g. from 00071DA2
+  001C754A  calls     1  e.g. from 000C836A
+  001CD593  calls     1  e.g. from 00170BA5
+
+[DSOUND]
+  001E342A  calls     1  e.g. from 000C3B17
+  001E3456  calls     1  e.g. from 0015251E
+  001E4C39  calls     1  e.g. from 000C3B83
+  001E6204  calls     1  e.g. from 000C3B0E
+  001E63EE  calls     1  e.g. from 000C3AFA
+  001E7804  calls     1  e.g. from 001678DA
+  00201451  calls     1  e.g. from 00170863
+
+[WMADEC]
+  00206234  calls     2  e.g. from 0018BC4C 0018BE7B
+
+[XACTENG]
+  001BBE5E  calls     1  e.g. from 000C557F
+  001BBE9D  calls     1  e.g. from 000C4B7D
+  001BBEE0  calls     1  e.g. from 000C51FE
+  001BBF23  calls     2  e.g. from 000C5102 000C51A1
+  001BBF62  calls     1  e.g. from 000C52CE
+  001BBF9D  calls     1  e.g. from 000C3E14
+  001BBFDC  calls     3  e.g. from 00152656 00152669 0015270A
+  001BBFFC  calls     1  e.g. from 001525BD
+  001BC065  calls     1  e.g. from 00152601
+  001BC0B9  calls     1  e.g. from 00152612
+  001BC0EE  calls     1  e.g. from 000C3E3A
+  001BC12D  calls     3  e.g. from 000C424D 000C427E 000C455D
+  001BC168  calls     2  e.g. from 000C3FC6 000C412A
+  001BC1A7  calls     2  e.g. from 000C3C2F 000C411A
+  001BC1E2  calls     2  e.g. from 000C4144 000C45A0
+  001BC1FA  calls     1  e.g. from 000C3D6B
+  001BC237  calls     1  e.g. from 000C4C07
+  001BC262  calls     1  e.g. from 000C4C68
+  001BC295  calls     1  e.g. from 000C4DE5
+  001BC2C8  calls     3  e.g. from 000C4CBE 000C4D1B 000C4D81
+  001BC2FB  calls     3  e.g. from 000C4BFB 000C4E13 000C4E44
+  001BC332  calls     1  e.g. from 000C483C
+  001BC365  calls     1  e.g. from 000C5685
+  001BC38E  calls     2  e.g. from 001564BF 00156BE8
+  001BC393  calls     1  e.g. from 000C5641
+  001BC3BC  calls     1  e.g. from 000C55F9
+  001BD43A  calls     1  e.g. from 000C461E
+  001BDC41  calls     3  e.g. from 000C3D74 000C4149 000C45A5
+  001BDC73  calls     1  e.g. from 000C465A
+
+[XGRPH]
+  001E0F84  calls     2  e.g. from 0006C00F 00070ACA
+  001E0FC5  calls    12  e.g. from 0006C28B 00071A59 00072F2D
+  001E0FEF  calls     2  e.g. from 000719C4 00072F04
+  001E1019  calls     2  e.g. from 0006671F 0012E723
+  001E1031  calls     1  e.g. from 0012E865
+  001E1710  calls     5  e.g. from 00071864 00071887 00071917
+  001E1754  calls     2  e.g. from 00071897 00071927
+  001E1FC6  calls     1  e.g. from 00071976
+  001E2717  calls     2  e.g. from 000718E6 00076A5F
+  001E2E2E  calls     1  e.g. from 0018FAD8
+
+[XPP]
+  0021B712  calls     2  e.g. from 000C87FC 000C8996
+  0021B768  calls     1  e.g. from 000C8961
+  0021B774  calls     2  e.g. from 000C8809 000C89AA
+  0021B94C  calls     3  e.g. from 000C8813 000C89BB 000C8ADF
+  0021B9BF  calls     2  e.g. from 00088FBB 0008903D
+  0021BA14  calls     1  e.g. from 000C71B9
+  0021BA19  calls     1  e.g. from 000C879C
+  0021BA3B  calls     1  e.g. from 000C8913

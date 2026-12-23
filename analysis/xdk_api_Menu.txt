@@ -1,0 +1,193 @@
+# coverage: section  named/targets  named-calls/calls
+# D3D       107/115   1440/1480  (97% of calls)
+# D3DX        0/7        0/13    (0% of calls)
+# DSOUND      5/5        5/5     (100% of calls)
+# WMADEC      0/3        0/4     (0% of calls)
+# XACTENG    11/25      19/37    (51% of calls)
+# XGRPH       7/10      13/18    (72% of calls)
+# XMV         0/8        0/11    (0% of calls)
+# XPP         9/11      16/18    (88% of calls)
+D3D      00154C30 calls     2  D3D8::D3DResource_AddRef [stdcall] (psh pThis)
+D3D      00154C70 calls    72  D3D8::D3DResource_Release [stdcall] (psh pThis)
+D3D      00154D50 calls     8  D3D8::D3DResource_Register [stdcall] (psh pThis, psh pBase)
+D3D      00154D80 calls     3  D3D8::D3DResource_BlockUntilNotBusy [stdcall] (psh pThis)
+D3D      00154E30 calls     1  D3D8::D3DDevice_GetCreationParameters [stdcall] (psh pParameters)
+D3D      00154E70 calls    29  D3D8::D3DDevice_SetTransform [stdcall] (psh State, psh pMatrix)
+D3D      00154F90 calls    12  D3D8::D3DDevice_GetTransform [stdcall] (psh State, psh pMatrix)
+D3D      00154FC0 calls     4  D3D8::D3DDevice_GetViewport [stdcall] (psh pViewport)
+D3D      00155000 calls     3  D3D8::D3DDevice_SwitchTexture [fastcall] (ecx Method, edx Data, psh Format)
+D3D      00155030 calls     1  D3D8::D3DDevice_Release [stdcall] ()
+D3D      00155080 calls     1  D3D8::D3DDevice_BlockUntilVerticalBlank [stdcall] ()
+D3D      00155320 calls     1  D3D8::D3DDevice_SetRenderTarget [stdcall] (psh pRenderTarget, psh pNewZStencil)
+D3D      001555A0 calls     1  D3D8::D3DDevice_SetRenderTargetFast [stdcall] (psh pRenderTarget, psh pNewZStencil, psh Flags)
+D3D      001556C0 calls     1  D3D8::D3DDevice_GetBackBuffer2 [stdcall] (psh BackBuffer)
+D3D      00155710 calls     2  D3D8::D3DDevice_CopyRects [stdcall] (psh pSourceSurface, psh pSourceRectsArray, psh cRects, psh pDestinationSurface, psh pDestPointsArray)
+D3D      001558A3 calls     1  ?
+D3D      00155A40 calls     3  D3D8::D3DDevice_GetRenderTarget2 [stdcall] ()
+D3D      00155A60 calls     3  D3D8::D3DDevice_GetDepthStencilSurface2 [stdcall] ()
+D3D      00155A80 calls     7  D3D8::D3DDevice_SetViewport [stdcall] (psh pViewport)
+D3D      00155CB0 calls     1  D3D8::D3DDevice_GetTexture2 [stdcall] (psh Stage)
+D3D      00155CE0 calls    45  D3D8::D3DDevice_SetTexture [stdcall] (psh Stage, psh pTexture)
+D3D      00155E90 calls     6  D3D8::D3DDevice_SetIndices [stdcall] (psh pIndexData, psh BaseVertexIndex)
+D3D      00155F20 calls     1  ?
+D3D      001560B0 calls     2  D3D8::D3DDevice_SetScissors [stdcall] (psh Count, psh Exclusive, psh pRects)
+D3D      00156560 calls     1  D3D8::D3DDevice_SetScreenSpaceOffset [stdcall] (psh x, psh y)
+D3D      00157490 calls     6  D3D8::D3DDevice_SelectVertexShaderDirect [stdcall] (psh pVAF, psh Address)
+D3D      00157770 calls     2  D3D8::D3DDevice_CreateVertexShader [stdcall] (psh pDeclaration, psh pFunction, psh pHandle, psh Usage)
+D3D      001578B0 calls     2  D3D8::D3DDevice_GetVertexShader [stdcall] (psh pHandle)
+D3D      001578D0 calls     1  D3D8::D3DDevice_SetVertexShaderConstant1 [fastcall] (ecx Register, edx pConstantData)
+D3D      00157930 calls   505  D3D8::D3DDevice_SetVertexShaderConstant1Fast [fastcall] (ecx Register, edx pConstantData)
+D3D      00157980 calls     1  D3D8::D3DDevice_SetVertexShaderConstant4 [fastcall] (ecx Register, edx pConstantData)
+D3D      00157A30 calls   225  D3D8::D3DDevice_SetVertexShaderConstantNotInlineFast [fastcall] (ecx Register, edx pConstantData, psh ConstantCount)
+D3D      00157B10 calls     2  D3D8::D3DDevice_SetVertexShaderConstantNotInline [fastcall] (ecx Register, edx pConstantData, psh ConstantCount)
+D3D      00157B50 calls     1  D3D8::D3DDevice_GetVertexShaderConstant [stdcall] (psh Register, psh pConstantData, psh ConstantCount)
+D3D      00157B80 calls    11  D3D8::D3DDevice_SetStreamSource [stdcall] (psh StreamNumber, psh pStreamData, psh Stride)
+D3D      00157C10 calls     1  D3D8::D3DDevice_GetStreamSource2 [stdcall] (psh StreamNumber, psh pStride)
+D3D      00157CB0 calls     2  D3D8::D3DDevice_LoadVertexShaderProgram [stdcall] (psh pFunction, psh Address)
+D3D      00157DC0 calls     7  D3D8::D3DDevice_SetShaderConstantMode [stdcall] (psh Mode)
+D3D      00157F20 calls     1  D3D8::D3DDevice_DeleteVertexShader [stdcall] (psh Handle)
+D3D      00158030 calls    13  D3D8::D3DDevice_SetVertexShader [stdcall] (psh Handle)
+D3D      001581A0 calls     2  D3D8::D3DDevice_SetRenderState_PSTextureModes [stdcall] (psh Value)
+D3D      001581D0 calls   113  D3D8::D3DDevice_SetRenderState_Simple [fastcall] (ecx Method, edx Value)
+D3D      001584D0 calls     5  D3D8::D3DDevice_SetRenderState_EdgeAntiAlias [stdcall] (psh Value)
+D3D      00158510 calls     6  D3D8::D3DDevice_SetRenderState_ShadowFunc [stdcall] (psh Value)
+D3D      00158550 calls     2  D3D8::D3DDevice_SetRenderState_FogColor [stdcall] (psh Value)
+D3D      001585A0 calls    11  D3D8::D3DDevice_SetRenderState_CullMode [stdcall] (psh Value)
+D3D      00158610 calls     2  D3D8::D3DDevice_SetRenderState_FrontFace [stdcall] (psh Value)
+D3D      00158650 calls     2  D3D8::D3DDevice_SetRenderState_NormalizeNormals [stdcall] (psh Value)
+D3D      00158690 calls     9  D3D8::D3DDevice_SetRenderState_TextureFactor [stdcall] (psh Value)
+D3D      001586F0 calls     2  D3D8::D3DDevice_SetRenderState_LineWidth [stdcall] (psh Value)
+D3D      00158760 calls     2  D3D8::D3DDevice_SetRenderState_Dxt1NoiseEnable [stdcall] (psh Value)
+D3D      001587E0 calls     7  D3D8::D3DDevice_SetRenderState_ZBias [stdcall] (psh Value)
+D3D      00158860 calls     2  D3D8::D3DDevice_SetRenderState_LogicOp [stdcall] (psh Value)
+D3D      001588C0 calls     7  D3D8::D3DDevice_SetRenderState_FillMode [stdcall] (psh Value)
+D3D      00158910 calls     2  D3D8::D3DDevice_SetRenderState_BackFillMode [stdcall] (psh Value)
+D3D      00158970 calls     2  D3D8::D3DDevice_SetRenderState_TwoSidedLighting [stdcall] (psh Value)
+D3D      001589F0 calls     2  D3D8::D3DDevice_SetRenderState_VertexBlend [stdcall] (psh Value)
+D3D      00158A40 calls     2  D3D8::D3DDevice_SetTextureState_TexCoordIndex [stdcall] (psh Stage, psh Value)
+D3D      00158B50 calls     6  D3D8::D3DDevice_SetTextureState_BumpEnv [stdcall] (psh Stage, psh Type, psh Value)
+D3D      00158BC0 calls     3  D3D8::D3DDevice_SetTextureState_BorderColor [stdcall] (psh Stage, psh Value)
+D3D      00158C00 calls     3  D3D8::D3DDevice_SetTextureState_ColorKeyColor [stdcall] (psh Stage, psh Value)
+D3D      00159420 calls    20  D3D8::D3DDevice_SetRenderState_ZEnable [stdcall] (psh Value)
+D3D      001594B0 calls     7  D3D8::D3DDevice_SetRenderState_StencilEnable [stdcall] (psh Value)
+D3D      00159540 calls     3  D3D8::D3DDevice_SetRenderState_StencilFail [stdcall] (psh Value)
+D3D      001595B0 calls     4  D3D8::D3DDevice_SetRenderState_YuvEnable [stdcall] (psh Value)
+D3D      001595E0 calls     2  D3D8::D3DDevice_SetRenderState_OcclusionCullEnable [stdcall] (psh Value)
+D3D      00159650 calls     2  D3D8::D3DDevice_SetRenderState_StencilCullEnable [stdcall] (psh Value)
+D3D      001596C0 calls     2  D3D8::D3DDevice_SetRenderState_RopZCmpAlwaysRead [stdcall] (psh Value)
+D3D      001596E0 calls     2  D3D8::D3DDevice_SetRenderState_RopZRead [stdcall] (psh Value)
+D3D      00159700 calls     2  D3D8::D3DDevice_SetRenderState_DoNotCullUncompressed [stdcall] (psh Value)
+D3D      00159720 calls     6  D3D8::D3DDevice_SetRenderState_MultiSampleMode [stdcall] (psh Value)
+D3D      00159750 calls     2  D3D8::D3DDevice_SetRenderState_MultiSampleRenderTargetMode [stdcall] (psh Value)
+D3D      00159780 calls     3  D3D8::D3DDevice_SetRenderState_MultiSampleAntiAlias [stdcall] (psh Value)
+D3D      00159800 calls     2  D3D8::D3DDevice_SetRenderState_MultiSampleMask [stdcall] (psh Value)
+D3D      00159850 calls     2  D3D8::D3DDevice_SetRenderState_SampleAlpha [stdcall] (psh Value)
+D3D      0015B0F0 calls     1  D3D8::D3DDevice_CreateIndexBuffer2 [stdcall] (psh Length)
+D3D      0015B130 calls     4  D3D8::D3DDevice_CreateVertexBuffer2 [stdcall] (psh Length)
+D3D      0015B180 calls     9  D3D8::D3DVertexBuffer_Lock2 [stdcall] (psh pVertexBuffer, psh Flags)
+D3D      0015BF90 calls     7  D3D8::D3DDevice_Clear [stdcall] (psh Count, psh pRects, psh Flags, psh Color, psh Z, psh Stencil)
+D3D      0015DB40 calls     1  ?
+D3D      0015F440 calls     2  ?
+D3D      0015F4D0 calls     8  D3D8::D3DSurface_GetDesc [stdcall] (psh pThis, psh pDesc)
+D3D      0015F4F0 calls     6  D3D8::D3DSurface_LockRect [stdcall] (psh pThis, psh pLockedRect, psh pRect, psh Flags)
+D3D      001613A0 calls     5  D3D8::D3DDevice_DrawVerticesUP [stdcall] (psh PrimitiveType, psh VertexCount, psh pVertexStreamZeroData, psh VertexStreamZeroStride)
+D3D      00161510 calls     1  D3D8::D3DDevice_DrawIndexedVerticesUP [stdcall] (psh PrimitiveType, psh VertexCount, psh pIndexData, psh pVertexStreamZeroData, psh VertexStreamZeroStride)
+D3D      00161650 calls     4  D3D8::D3DDevice_DrawVertices [stdcall] (psh PrimitiveType, psh StartVertex, psh VertexCount)
+D3D      001616F0 calls     2  D3D8::D3DDevice_DrawIndexedVertices [stdcall] (psh PrimitiveType, psh VertexCount, psh pIndexData)
+D3D      00161950 calls     4  D3D8::D3DDevice_SetVertexData2f [stdcall] (psh Register, psh a, psh b)
+D3D      00161990 calls    16  D3D8::D3DDevice_SetVertexData4f [stdcall] (psh Register, psh a, psh b, psh c, psh d)
+D3D      001619F0 calls     1  D3D8::D3DDevice_SetVertexDataColor [stdcall] (psh Register, psh Color)
+D3D      00161A40 calls     3  D3D8::D3DDevice_Begin [stdcall] (psh PrimitiveType)
+D3D      00161A80 calls     3  D3D8::D3DDevice_End [stdcall] ()
+D3D      00162530 calls     4  D3D8::D3DDevice_Swap [stdcall] (psh Flags)
+D3D      001626E0 calls     1  D3D8::D3D_SetPushBufferSize [stdcall] (psh PushBufferSize, psh KickOffSize)
+D3D      00162700 calls     1  D3D8::Direct3D_CreateDevice [stdcall] (psh Adapter, psh DeviceType, psh hFocusWindow, psh BehaviorFlags, psh pPresentationParameters, psh ppReturnedDeviceInterface)
+D3D      001627B0 calls     1  ?
+D3D      001627C0 calls     2  D3D8::D3D_AllocContiguousMemory [stdcall] (psh dwSize, psh dwAllocAttributes)
+D3D      00162800 calls     2  ?
+D3D      00162820 calls    16  D3D8::D3DDevice_CreateTexture2 [stdcall] (psh Width, psh Height, psh Depth, psh Levels, psh Usage, psh Format, psh D3DResource)
+D3D      001628D0 calls    14  D3D8::D3DBaseTexture_GetLevelCount [stdcall] (psh pThis)
+D3D      001628E0 calls    31  ?
+D3D      001628F0 calls    13  D3D8::D3DTexture_GetSurfaceLevel2 [stdcall] (psh pThis, psh Level)
+D3D      00162940 calls     9  D3D8::D3DTexture_LockRect [stdcall] (psh pThis, psh Level, psh pLockedRect, psh pRect, psh Flags)
+D3D      00162970 calls     4  D3D8::D3DCubeTexture_GetCubeMapSurface2 [stdcall] (psh pThis, psh FaceType, psh Level)
+D3D      001629C0 calls     3  D3D8::D3DCubeTexture_LockRect [stdcall] (psh pThis, psh FaceType, psh Level, psh pLockedBox, psh pRect, psh Flags)
+D3D      001629D0 calls     3  D3D8::D3DDevice_CreatePixelShader [stdcall] (psh pPSDef, psh pHandle)
+D3D      00162A20 calls     1  D3D8::D3DDevice_DeletePixelShader [stdcall] (psh Handle)
+D3D      00162A40 calls     1  D3D8::D3DDevice_SetPixelShaderProgram [stdcall] (psh pPSDef)
+D3D      00162A80 calls     2  D3D8::D3DDevice_GetPixelShader [stdcall] (psh Name, psh pHandle)
+D3D      00162AA0 calls    10  D3D8::D3DDevice_SetPixelShader [stdcall] (psh Handle)
+D3D      00162CA0 calls    38  D3D8::D3DDevice_SetPixelShaderConstant [stdcall] (psh Register, psh pConstantData, psh ConstantCount)
+D3D      00162F70 calls     1  D3D8::D3DDevice_GetOverlayUpdateStatus [stdcall] ()
+D3D      00162F90 calls     1  D3D8::D3DDevice_UpdateOverlay [stdcall] (psh pSurface, psh SrcRect, psh DstRect, psh EnableColorKey, psh ColorKey)
+D3D      00163110 calls     2  D3D8::D3DDevice_EnableOverlay [stdcall] (psh Enable)
+D3D      00165828 calls     1  ?
+D3DX     0019B2B0 calls     1  ?
+D3DX     0019B32C calls     1  ?
+D3DX     0019B743 calls     4  ?
+D3DX     0019B86C calls     2  ?
+D3DX     0019B9BF calls     3  ?
+D3DX     0019BD5B calls     1  ?
+D3DX     0019BDBD calls     1  ?
+DSOUND   001B796A calls     1  DSOUND::IDirectSound_Release [stdcall] (psh pThis)
+DSOUND   001B913E calls     1  DSOUND::IDirectSoundStream_SetVolume [stdcall] (psh pThis, psh lVolume)
+DSOUND   001B91BF calls     1  DSOUND::XAudioDownloadEffectsImage [stdcall] (psh pszImageName, psh pImageLoc, psh dwFlags, psh ppImageDesc)
+DSOUND   001BA78A calls     1  DSOUND::IDirectSound_SetDistanceFactor [stdcall] (psh pThis, psh fDistanceFactor, psh dwApply)
+DSOUND   001BA974 calls     1  DSOUND::DirectSoundCreate [stdcall] (psh pguidDeviceId, psh ppDirectSound, psh pUnused3)
+WMADEC   001C7A74 calls     2  ?
+WMADEC   001CE216 calls     1  ?
+WMADEC   001D337A calls     1  ?
+XACTENG  001909DE calls     1  XACTENG::IXACTEngine_CreateSoundSource [stdcall] (psh pThis, psh dwFlags, psh ppSoundSource)
+XACTENG  00190A1D calls     1  XACTENG::IXACTEngine_CreateSoundBank [stdcall] (psh pThis, psh pvData, psh dwSize, psh ppSoundBank)
+XACTENG  00190A60 calls     1  XACTENG::IXACTEngine_RegisterWaveBank [stdcall] (psh pThis, psh pvData, psh dwSize, psh ppWaveBank)
+XACTENG  00190AA3 calls     2  XACTENG::IXACTEngine_RegisterStreamedWaveBank [stdcall] (psh pThis, psh pParams, psh ppWaveBank)
+XACTENG  00190AE2 calls     1  XACTENG::IXACTEngine_UnRegisterWaveBank [stdcall] (psh pThis, psh pWaveBank)
+XACTENG  00190B1D calls     1  ?
+XACTENG  00190B5C calls     1  ?
+XACTENG  00190B9B calls     3  XACTENG::IXACTEngine_RegisterNotification [stdcall] (psh pThis, psh pNotificationDesc)
+XACTENG  00190BD6 calls     2  XACTENG::IXACTEngine_GetNotification [stdcall] (psh pThis, psh pNotificationDesc, psh pNotification)
+XACTENG  00190C15 calls     2  ?
+XACTENG  00190C50 calls     2  ?
+XACTENG  00190C68 calls     1  ?
+XACTENG  00190CA5 calls     1  ?
+XACTENG  00190CD0 calls     1  XACTENG::IXACTSoundBank_GetSoundCueIndexFromFriendlyName [stdcall] (psh pThis, psh pFriendlyName, psh pdwSoundCueIndex)
+XACTENG  00190D03 calls     1  ?
+XACTENG  00190D36 calls     3  XACTENG::IXACTSoundBank_PlayEx [stdcall] (psh pThis, psh pPrepareData, psh ppSoundCue)
+XACTENG  00190D69 calls     3  ?
+XACTENG  00190DA0 calls     1  ?
+XACTENG  00190DD3 calls     1  ?
+XACTENG  00190DFC calls     1  ?
+XACTENG  00190E25 calls     1  ?
+XACTENG  001919FE calls     1  ?
+XACTENG  00191D90 calls     1  ?
+XACTENG  00192597 calls     3  XACTENG::XACTEngineDoWork [stdcall] ()
+XACTENG  001925C9 calls     1  XACTENG::XACTEngineCreate [stdcall] (psh pParams, psh ppEngine)
+XGRPH    001B5C51 calls     3  XGRAPHC::XGIsSwizzledFormat [stdcall] (psh Format)
+XGRPH    001B5C95 calls     2  ?
+XGRPH    001B6507 calls     1  XGRAPHC::XGSwizzleRect [stdcall] (psh pSource, psh Pitch, psh pRect, psh pDest, psh Width, psh Height, psh pPoint, psh BytesPerPixel)
+XGRPH    001B6C58 calls     2  XGRAPHC::XGUnswizzleRect [stdcall] (psh pSource, psh Width, psh Height, psh pRect, psh pDest, psh Pitch, psh pPoint, psh BytesPerPixel)
+XGRPH    001B739E calls     1  ?
+XGRPH    001B7589 calls     1  XGRAPHC::XGSetSurfaceHeader [stdcall] (psh Width, psh Height, psh Format, psh pSurface, psh Data, psh Pitch)
+XGRPH    001B75CA calls     3  XGRAPHC::XGSetTextureHeader [stdcall] (psh Width, psh Height, psh Levels, psh Usage, psh Format, psh Pool, psh pTexture, psh Data, psh Pitch)
+XGRPH    001B75F4 calls     2  ?
+XGRPH    001B761E calls     2  XGRAPHC::XGSetVertexBufferHeader [stdcall] (psh Length, psh Usage, psh FVF, psh Pool, psh pBuffer, psh Data)
+XGRPH    001B7636 calls     1  XGRAPHC::XGSetIndexBufferHeader [stdcall] (psh Length, psh Usage, psh Format, psh Pool, psh pBuffer, psh Data)
+XMV      00168B6D calls     2  ?
+XMV      001690B1 calls     1  ?
+XMV      00169195 calls     1  ?
+XMV      00169202 calls     1  ?
+XMV      00169381 calls     1  ?
+XMV      0016954C calls     2  ?
+XMV      00169BC9 calls     2  ?
+XMV      0016AFFB calls     1  ?
+XPP      001DCF52 calls     2  XAPILIB::XInputOpen [stdcall] (psh DeviceType, psh dwPort, psh dwSlot, psh pPollingParameters)
+XPP      001DCFA8 calls     1  XAPILIB::XInputClose [stdcall] (psh hDevice)
+XPP      001DCFB4 calls     2  XAPILIB::XInputGetCapabilities [stdcall] (psh hDevice, psh pCapabilities)
+XPP      001DD18C calls     3  XAPILIB::XInputGetState [stdcall] (psh hDevice, psh pState)
+XPP      001DD1FF calls     2  XAPILIB::XInputSetState [stdcall] (psh hDevice, psh pFeedback)
+XPP      001DD254 calls     1  ?
+XPP      001DD259 calls     2  XAPILIB::XGetDevices [stdcall] (psh DeviceType)
+XPP      001DD27B calls     1  XAPILIB::XGetDeviceChanges [stdcall] (psh DeviceType, psh pdwInsertions, psh pdwRemovals)
+XPP      001DD6D6 calls     1  ?
+XPP      001DD79D calls     1  XAPILIB::XMountMUA [stdcall] (psh dwPort, psh dwSlot, psh pchDrive)
+XPP      001DD8CF calls     2  XAPILIB::XUnmountMU [stdcall] (psh dwPort, psh dwSlot)
