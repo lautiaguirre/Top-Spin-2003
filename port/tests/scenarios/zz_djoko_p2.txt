@@ -1,0 +1,5 @@
+# zz_djoko (P2 = Blake, abajo a la izquierda)
+28500:RIGHT
+30500:A
+36000:DOWN
+48000~86000/3000:A

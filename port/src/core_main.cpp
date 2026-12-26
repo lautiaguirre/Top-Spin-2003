@@ -711,6 +711,7 @@ extern "C" void WINAPI CoreMain()
             }
         }
     }
+    if (strstr(xbeName.c_str(), "Game") || strstr(xbeName.c_str(), "game")) DjokovicInstall();   // tools\djokovic
     ProbeThread(2);
     Log("thread probes: before unmap %lu, after unmap %lu, after XBE load %lu", g_probe[0], g_probe[1], g_probe[2]);
     KernelInit();

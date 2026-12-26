@@ -428,6 +428,10 @@ static void ApplyButton(XboxGamepad& g, const std::string& b, DWORD seed)
     else if (b == "LT") g.bAnalogButtons[6] = 255; else if (b == "RT") g.bAnalogButtons[7] = 255;
     else if (b == "SL") g.sThumbLX = -32767; else if (b == "SR") g.sThumbLX = 32767;
     else if (b == "SU") g.sThumbLY = 32767; else if (b == "SD") g.sThumbLY = -32767;
+    else if (b.compare(0, 4, "BOT_") == 0) {            // test bot of djokovic.cpp (TOPSPIN_SHOTLOG, TOPSPIN_SHOTBOT): "BOT_" + button
+        int DjokovicTestBot(short& lx, short& ly);
+        if (int k = DjokovicTestBot(g.sThumbLX, g.sThumbLY)) ApplyButton(g, k == 2 ? "A" : b.substr(4), seed);
+    }
     else if (b == "RND") {
         static const short dx[9] = { 0, 1, 1, 0, -1, -1, -1, 0, 1 }, dy[9] = { 0, 0, 1, 1, 1, 0, -1, -1, -1 };
         DWORD r = (seed * 2654435761u) >> 16;

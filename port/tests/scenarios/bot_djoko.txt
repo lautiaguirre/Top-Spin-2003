@@ -1,0 +1,7 @@
+# Djokovic (pad 1): every shot button in turn while the stick aims at random; A also serves and skips scenes
+6000~0/5600+500:A
+7400~0/5600+500:B
+8800~0/5600+500:Y
+10200~0/5600+350:RT
+11600~0/5600+350:LT
+6350~0/1400+800:RND

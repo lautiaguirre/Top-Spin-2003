@@ -847,3 +847,45 @@ PENDIENTE: el árbitro no dice "Nadal". Federer: triángulos sueltos por un erro
 - OJO: `tex.encode` reduce en RGBA con PIL y pierde el color donde alpha ~ 0 (motas negras en los mips): usar `enc()` de nadal3.py.
 - Objetos 0x79 (rígidos): vértices ya en coordenadas de la figura, el nombre del objeto es el hueso.
 - Prueba de primeros planos: `zz_nadal_cerca` (arranca directo en el partido con `launchdata_nadal.bin`, 58 s). 20261222_162211 OK (cara igual al modelo).
+
+## Sesión 2026-12-23: Novak Djokovic (modelo y foto del usuario, carpeta `Djoko\`) en lugar de Robredo, a la derecha de Nadal
+HECHO (herramientas en `port\tools\djokovic\`; instala `mod_djokovic.py`, `--undo` restaura `backup\`; ya copiado a `Top Spin (PC)`):
+- Grilla: Sampras Hewitt DelPotro Federer Kuerten Nadal **Djokovic** Grosjean | **Blake** (baja al lugar de Robredo) Houston ...
+  Orden = tablas de Db.wad; fila = categoría (se intercambian las de Robredo y Blake).
+- Stats: Forehand/Backhand/Serve 10, Volley 6 (= 5/5/5/3 estrellas), MoveSpeed 6, AccelSpeed 7. Estilo 100 (Hewitt, revés a dos manos)
+  PROVISORIO: falta el video del usuario para su estilo propio (109/111/113/115 = estilos a dos manos del grupo Common sin uso).
+- Modelo: `src\djoko.py <S>` = cuerpo de `Robredo00` (chomba con cuello) deformado hacia el modelo Tripo y pintado con la foto; el pelo es
+  la malla del modelo. `src\art.py` = retratos y "N. DJOKOVIC"; `src\look.py` = dibujos de control. S = carpeta de trabajo (`S/x`, `S/sn`,
+  `S/Men.fig`); la salida `S/out` se copia a `assets\`.
+- OJO: las texturas de Tex.pak tienen que medir potencias de 2. Con 384x384 el juego dibuja el objeto con la última textura usada
+  (medias negras en el menú, blancas en el partido). `enc()` ahora lo controla.
+- Textos: `port\tools\rui_names.py` regenera `ST_Profils_M.rui` desde el disco. Es un ZIP con `.lua` y `.dat` (mismo texto, binario) por
+  idioma; los mods anteriores reemplazaban texto sin actualizar tamaños/CRC (ZIP inválido) y dejaban los nombres viejos en el `.dat`.
+  Ahora es válido y tiene los cuatro nombres (Del Potro, Federer, Nadal, Djokovic). País nuevo: "Serbia" (PAM_2666734699).
+  Si se reinstala un mod anterior, volver a correr `mod_djokovic.py` al final.
+VERIFICADO: `zz_djoko` (20261223_115742: grilla, estrellas, cara a cara, partido vs Blake) y `zz_djoko_cerca` (20261223_115413: vs Nadal, 58 s,
+primeros planos), sin cierres.
+PENDIENTE: movimientos propios (video); el árbitro no dice "Djokovic"; código de país 0x66BB8549 sigue en 189 (España). El modo carrera y la
+pantalla de perfil no se probaron.
+
+## Sesión 2026-12-26: movimientos y reglas propias de Djokovic
+HECHO (ya copiado a `Top Spin (PC)`; lo anterior está en `port\bin\respaldo_antes_reglas_djokovic\`: DLL, Db.wad, GamePart.wad, LEEME):
+- Style 116 (número que no existe en el juego): `djokovic.cpp` le da una entrada propia en la tabla de estilos (parche en 0xA855A), con
+  estilo y corrida "Becker" y el revés a dos manos de Hewitt. En polvo usa las deslizadas del juego (`Style=Clay`).
+- `port\tools\djokovic\src\moves.py`: drive con final sobre el hombro izquierdo (sin el látigo, que sigue siendo sólo de Nadal), revés a
+  dos manos, corrida con la raqueta a la cintura apuntando hacia adelante (pedido del usuario; antes iba hacia atrás), espera más agachada. `src\ver.py` dibuja original y nuevo. El video no
+  muestra ningún saque: animación de saque sin cambios.
+- `port\src\djokovic.cpp`: 11 ganchos, activos si existe `override\djokovic_reglas.txt` (zona_linea, medidor_lento, velocidad_tiro,
+  dispersion, globo_minimo). Moral siempre llena; TopSpin (B) y Safe (A) recortados dentro de la cancha; globo igual salvo calidad
+  < globo_minimo; medidor de RT/LT con zona buena de 0,30 (el juego: 0,15) y 15 % más lento; saque apuntado dentro del cuadro.
+  Valen también si Djokovic lo maneja la máquina. MoveSpeed 7, AccelSpeed 8.
+- BOTONES confirmados con el registro: A safe, B TopSpin, X slice, Y lob, LT drop, RT risk (el supuesto anterior B = slice era falso).
+- Diagnóstico: `TOPSPIN_SHOTLOG=1` escribe cada tiro y dónde pica. `port\tests\par.py` juega varios partidos a la vez con un bot
+  (`BOT_<botón>`); un nombre terminado en 0 juega sin las reglas. Con 5 a la vez la CPU llega al 100 %: usar 3 o 4.
+MEDIDO (pocos tiros; el usuario pidió cortar las pruebas y probar él): 11/11 ganchos, sin cierres, moral 15/1 en todos los tiros de
+Djokovic; B 0 afuera de 9; globo 0 afuera de 5; LT 0 afuera (tampoco sin las reglas). RT: soltando entre 0,20 y 0,80 entra (el mismo tiro sin reglas picó
+afuera); más lejos sigue yéndose entre 1 y 3 m. La última suavización de esa caída apenas ayuda: si pide más, subir zona_linea.
+PENDIENTE: X (slice) no tiene recorte; saque sin medir después de achicar el blanco; golpes y corrida no se miraron de cerca en partido.
+- CORREGIDO (2026-12-26, aviso del usuario): Djokovic se deslizaba también en dura. `build_adb` agregaba su estilo a las 19 reglas `Style=Clay`;
+  en polvo el juego ya las pide solo, así que se sacó. El registro de tiros ahora muestra la animación (`anim`, 985..1003 = deslizadas):
+  dura 0 en 15 golpes suyos, polvo sí (990). Instalado en `Top Spin (PC)`.

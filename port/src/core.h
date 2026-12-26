@@ -104,6 +104,7 @@ void KernelInit();
 void KernelPatchThunks(uint32_t thunkVa);
 void KernelStartTickThread();
 void FilesInit();
+void DjokovicInstall();   // match rules of the Djokovic mod (djokovic.cpp)
 void HooksInstall();   // XDK library interception (hooks.cpp)
 void KernelSetLaunchData(const uint8_t* page);   // restores the LaunchDataPage after a relaunch
 

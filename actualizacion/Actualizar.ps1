@@ -1,7 +1,7 @@
-﻿# Pasa "Top Spin (PC)" de la versión con Federer a la versión con Nadal.
+﻿# Pone "Top Spin (PC)" en la última versión (Nadal y Djokovic), desde la versión con Federer o la versión con Nadal.
 #   Doble clic en Actualizar.bat, o:  powershell -ExecutionPolicy Bypass -File Actualizar.ps1 -Carpeta "D:\Top Spin (PC)"
-# nadal.bin trae solo lo nuevo; el resto se toma de los archivos que ya están en esa carpeta (formato: port\tools\make_update.py).
-# Primero arma y comprueba todo en memoria. Si algo no coincide, no toca nada. Guarda lo anterior en "respaldo antes de Nadal".
+# Los .bin traen solo lo nuevo; el resto se toma de los archivos que ya están en esa carpeta (formato: port\tools\make_update.py).
+# Primero arma y comprueba todo en memoria. Si algo no coincide, no toca nada. Guarda lo anterior en "respaldo antes de ...".
 param([string]$Carpeta = '')
 $ErrorActionPreference = 'Stop'
 
@@ -19,6 +19,7 @@ public class TopSpinUpdate
     static readonly uint[] Crc = MakeCrc();
     readonly string root;
     BinaryReader r;
+    bool byContent;
     public List<string> Paths = new List<string>();
     public List<byte[]> Contents = new List<byte[]>();
 
@@ -45,20 +46,22 @@ public class TopSpinUpdate
     {
         int n = r.ReadInt32();
         byte[] d = r.ReadBytes(n);
-        if (d.Length != n) throw new Exception("nadal.bin está incompleto. Volvé a descargarlo.");
+        if (d.Length != n) throw new Exception("La actualización está incompleta. Volvé a descargarla.");
         return d;
     }
     string Str() { return Encoding.UTF8.GetString(Bytes()).Replace('/', '\\'); }
 
     // a file the player must already have, exactly as expected
-    byte[] Ref()
+    byte[] Ref() { return Ref(false); }
+    byte[] Ref(bool wad)
     {
         string rel = Str();
         byte[] want = r.ReadBytes(32);
         string p = Path.Combine(root, rel);
-        if (!File.Exists(p)) throw new Exception("Falta el archivo " + rel);
-        byte[] d = File.ReadAllBytes(p);
-        if (!Same(Sha(d), want)) throw new Exception("El archivo " + rel + " no es el de la versión con Federer.");
+        int made = Paths.IndexOf(rel);                  // already built by the previous step
+        if (made < 0 && !File.Exists(p)) throw new Exception("Falta el archivo " + rel);
+        byte[] d = made < 0 ? File.ReadAllBytes(p) : Contents[made];
+        if (!Same(wad && byContent ? Content(d) : Sha(d), want)) throw new Exception("El archivo " + rel + " no es el de una versión conocida.");
         return d;
     }
 
@@ -83,7 +86,7 @@ public class TopSpinUpdate
 
     static bool IsBlock(byte[] d, uint o)
     {
-        return o < (uint)d.Length && Encoding.ASCII.GetString(d, (int)o, 7) == "PAM-ZLB" && d[o + 7] == 0;
+        return o < (uint)d.Length && Encoding.ASCII.GetString(d, (int)o, 7) == "PAM-ZLB" && d[o + 7] == 0 && d[o + U32(d, (int)o + 36)] == 0x78;
     }
     static void Unpack(byte[] d, int o, int size, Stream to)
     {
@@ -93,6 +96,23 @@ public class TopSpinUpdate
             int a = (int)U32(d, o + 36 + 4 * k), b = k + 1 < n ? (int)U32(d, o + 40 + 4 * k) : size;
             using (DeflateStream z = new DeflateStream(new MemoryStream(d, o + a + 2, b - a - 2), CompressionMode.Decompress)) z.CopyTo(to);
         }
+    }
+    // sha256 of what a PAM_PAK holds, whatever the compression
+    static byte[] Content(byte[] d)
+    {
+        int n = BitConverter.ToUInt16(d, 8), names = 0x24 + 8 * n;
+        MemoryStream m = new MemoryStream();
+        m.Write(d, 0, 0x14);
+        m.Write(d, names, (int)U32(d, 0x10) - names);
+        for (int k = 0; k < n; k++)
+        {
+            uint o = U32(d, 0x28 + 8 * k);
+            int size = (int)U32(d, 0x24 + 8 * k);
+            if (IsBlock(d, o)) Unpack(d, (int)o, size, m);
+            else if (o < (uint)d.Length) m.Write(d, (int)o, size);
+        }
+        m.Position = 0;
+        using (SHA256 h = SHA256.Create()) return h.ComputeHash(m);
     }
     static byte[] Zlib(byte[] d, int o, int n)
     {
@@ -126,7 +146,7 @@ public class TopSpinUpdate
 
     byte[] Wad()
     {
-        byte[] d = Ref();
+        byte[] d = Ref(true);
         MemoryStream ext = new MemoryStream();
         for (int e = r.ReadInt32(); e > 0; e--)
         {
@@ -175,16 +195,26 @@ public class TopSpinUpdate
         using (GZipStream z = new GZipStream(File.OpenRead(package), CompressionMode.Decompress)) z.CopyTo(m);
         m.Position = 0;
         r = new BinaryReader(m);
-        if (Encoding.ASCII.GetString(r.ReadBytes(5)) != "TSUP1") throw new Exception("nadal.bin no es válido. Volvé a descargarlo.");
+        string magic = Encoding.ASCII.GetString(r.ReadBytes(5));
+        if (magic != "TSUP1" && magic != "TSUP2") throw new Exception(Path.GetFileName(package) + " no es válido. Volvé a descargarlo.");
+        byContent = magic == "TSUP2";
         for (int n = r.ReadInt32(); n > 0; n--)
         {
             int kind = r.ReadByte();
             string rel = Str();
             byte[] d;
             if (kind == 0) d = Bytes();
-            else if (kind == 1) { byte[] b = Ref(); r.ReadInt32(); d = Delta(b); }
+            else if (kind == 1) 
+            {
+                MemoryStream s = new MemoryStream();
+                byte[] b = Ref();
+                s.Write(b, 0, b.Length);
+                for (int e = r.ReadInt32(); e > 0; e--) { b = Ref(); s.Write(b, 0, b.Length); }
+                d = Delta(s.ToArray());
+            }
             else d = Wad();
-            Paths.Add(rel); Contents.Add(d);
+            int was = Paths.IndexOf(rel);
+            if (was < 0) { Paths.Add(rel); Contents.Add(d); } else Contents[was] = d;
         }
     }
 }
@@ -200,15 +230,17 @@ try {
     }
     if (-not (Test-Path -LiteralPath (Join-Path $Carpeta 'TopSpinCore.dll'))) { throw 'Esa no es la carpeta del juego: no tiene TopSpinCore.dll.' }
     $Carpeta = (Resolve-Path -LiteralPath $Carpeta).ProviderPath
-    if (Test-Path -LiteralPath (Join-Path $Carpeta 'override\nadal_moves.txt')) { Write-Host 'Esta carpeta ya tiene a Nadal. No hace falta actualizar.' -ForegroundColor Green; exit 0 }
+    $tieneNadal = Test-Path -LiteralPath (Join-Path $Carpeta 'override\nadal_moves.txt')
+    if (Test-Path -LiteralPath (Join-Path $Carpeta 'override\djokovic_reglas.txt')) { Write-Host 'Esta carpeta ya tiene a Nadal y a Djokovic. No hace falta actualizar.' -ForegroundColor Green; exit 0 }
     $exe = Join-Path $Carpeta 'Jugar Top Spin.exe'
     if (Get-Process | Where-Object { $_.Path -eq $exe }) { throw 'El juego está abierto. Cerralo y volvé a probar.' }
 
     Write-Host 'Comprobando y armando los archivos (tarda unos segundos)...'
     $u = New-Object TopSpinUpdate $Carpeta
-    $u.Build((Join-Path $PSScriptRoot 'nadal.bin'))
+    if (-not $tieneNadal) { $u.Build((Join-Path $PSScriptRoot 'nadal.bin')) }
+    $u.Build((Join-Path $PSScriptRoot 'djokovic.bin'))
 
-    $resp = Join-Path $Carpeta 'respaldo antes de Nadal'
+    $resp = Join-Path $Carpeta $(if ($tieneNadal) { 'respaldo antes de Djokovic' } else { 'respaldo antes de Nadal y Djokovic' })
     foreach ($rel in $u.Paths) {
         $src = Join-Path $Carpeta $rel
         $dst = Join-Path $resp $rel
@@ -217,8 +249,8 @@ try {
             Copy-Item -LiteralPath $src -Destination $dst
         }
     }
-    # nadal_moves.txt va último: es la marca de que la actualización terminó
-    $orden = 0..($u.Paths.Count - 1) | Sort-Object { $u.Paths[$_] -like '*nadal_moves.txt' }
+    # djokovic_reglas.txt va último: es la marca de que la actualización terminó
+    $orden = 0..($u.Paths.Count - 1) | Sort-Object { $u.Paths[$_] -like '*djokovic_reglas.txt' }
     try {
         foreach ($i in $orden) {
             $dst = Join-Path $Carpeta $u.Paths[$i]
@@ -237,7 +269,7 @@ try {
         throw
     }
     Write-Host ''
-    Write-Host 'Listo: Nadal ya está en el juego (en la grilla, a la derecha de Kuerten).' -ForegroundColor Green
+    Write-Host 'Listo: Nadal y Djokovic ya están en el juego (en la grilla, a la derecha de Kuerten).' -ForegroundColor Green
     exit 0
 }
 catch {

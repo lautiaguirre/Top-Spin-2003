@@ -1,15 +1,17 @@
-# Builds actualizacion-nadal\nadal.bin: the step from the Federer version to the Nadal version of "Top Spin (PC)".
+# Builds actualizacion\djokovic.bin: the step from the Nadal version to the Djokovic version of "Top Spin (PC)".
 #   python port\tools\make_update.py
+# (actualizacion\nadal.bin, Federer -> Nadal, was built by the version of this file in commit 19fb28a and stays as it is.)
 # The package holds only what is new. Everything that comes from the game is a reference ("copy N bytes from offset X")
 # to files the player already has, compared after decompressing the PAM-ZLB blocks. Actualizar.ps1 applies it.
 #
-# Format (gzip): b"TSUP1", u32 files, then per file: u8 kind, str path, and
+# Format (gzip): b"TSUP2", u32 files, then per file: u8 kind, str path, and
 #   kind 0 (whole file)  : bytes
 #   kind 1 (plain delta) : base, extras, delta
 #   kind 2 (PAM_PAK)     : base, extras, u32 blocks, per block: u32 table index, delta
-#   base / extra = str path + sha256.   delta = u32 size, sha256 of the result, u32 ops, ops (i32 offset or -1, u32 length),
-#   bytes with the new data.   str / bytes = u32 length + data.
-# Source of a delta: kind 1 = base file; kind 2 = old block with the same index + every block of the extras, in table order.
+#   base / extra = str path + sha256 (kind 2 base: content(), because every PC compresses the blocks a little differently;
+#   in TSUP1 also the sha256 of the file).   delta = u32 size, sha256 of the result, u32 ops, ops (i32 offset or -1,
+#   u32 length), bytes with the new data.   str / bytes = u32 length + data.
+# Source of a delta: kind 1 = base + extras; kind 2 = old block with the same index + every block of the extras.
 import gzip, hashlib, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -17,14 +19,14 @@ import mod_player_name as m
 
 ROOT = m.ROOT
 PC = os.path.join(ROOT, 'Top Spin (PC)')
-BK = os.path.join(HERE, 'nadal', 'backup')
-OUT = os.path.join(ROOT, 'actualizacion-nadal', 'nadal.bin')
+BK = os.path.join(HERE, 'djokovic', 'backup')        # the Nadal version
+OUT = os.path.join(ROOT, 'actualizacion', 'djokovic.bin')
 B = 8                 # match unit
 MIN = 16              # shorter matches are not worth an op
 
 W = 'Media/Wads/'
 RUIS = ['Media/%sRui/ST_Profils_M.rui' % p for p in ('', 'MenuPart/', 'CareerPart/', 'PlayerCreatorMenuPart/')]
-BLAKE = 'game/' + W + 'Players/BlakeXX00.wad'          # Nadal's arms, shirt and head are built on this body
+BODY = 'game/' + W + 'Players/Robredo00.wad'           # Djokovic's model is built on this body
 
 
 def rd(p):
@@ -97,7 +99,8 @@ def data_of(d, size, off):
 
 
 def is_block(d, off):
-    return off < len(d) and d[off:off + 8] == b'PAM-ZLB\0'
+    """A compressed block (GamePart.wad has one of 24 bytes stored as is: not one of these)."""
+    return off < len(d) and d[off:off + 8] == b'PAM-ZLB\0' and d[off + struct.unpack_from('<I', d, off + 36)[0]] == 0x78
 
 
 def ref(rel, path):
@@ -109,9 +112,21 @@ def whole(rel, d):
     return b'\0' + s_(rel) + b_(d)
 
 
-def plain(rel, base):
+def content(d):
+    """sha256 of what a PAM_PAK holds, whatever the compression."""
+    t, h = table(d), hashlib.sha256(d[:0x14])
+    h.update(d[0x24 + 8 * len(t):struct.unpack_from('<I', d, 0x10)[0]])
+    for z, o in t:
+        if o < len(d):
+            h.update(data_of(d, z, o) if is_block(d, o) else d[o:o + z])
+    return h.digest()
+
+
+def plain(rel, base_rel, base, extras=()):
     print('  ', rel)
-    return b'\1' + s_(rel) + ref(rel, base) + struct.pack('<I', 0) + delta(rd(base), rd(os.path.join(PC, rel)), 'archivo')
+    return b'\1' + s_(rel) + ref(base_rel, base) + struct.pack('<I', len(extras)) + \
+        b''.join(ref(e, os.path.join(PC, e)) for e in extras) + \
+        delta(b''.join([rd(base)] + [rd(os.path.join(PC, e)) for e in extras]), rd(os.path.join(PC, rel)), 'archivo')
 
 
 def wad(rel, base_rel, base, extras=()):
@@ -133,7 +148,7 @@ def wad(rel, base_rel, base, extras=()):
         a, b = data_of(old, z0, o0), data_of(new, z1, o1)
         if a != b:
             res.append(struct.pack('<I', k) + delta(a + ext, b, 'bloque %d' % k))
-    return b'\2' + s_(rel) + ref(base_rel, base) + struct.pack('<I', len(extras)) + \
+    return b'\2' + s_(rel) + s_(base_rel) + content(old) + struct.pack('<I', len(extras)) + \
         b''.join(ref(e, os.path.join(PC, e)) for e in extras) + struct.pack('<I', len(res)) + b''.join(res)
 
 
@@ -146,16 +161,18 @@ def dll():
 
 
 if __name__ == '__main__':
-    files = [whole('TopSpinCore.dll', dll()), whole('override/nadal_moves.txt', rd(os.path.join(PC, 'override', 'nadal_moves.txt')))]
+    files = [whole('TopSpinCore.dll', dll())]
+    for r in ('LEEME.txt', 'override/djokovic_reglas.txt'):
+        files.append(whole(r, rd(os.path.join(PC, r))))
     for r in RUIS:
-        files.append(plain('override/' + r, os.path.join(BK, r)))
+        files.append(plain('override/' + r, 'override/' + r, os.path.join(BK, r), ['game/' + r]))
     for n in ('Db', 'GameIni', 'GamePart'):
         r = W + n + '.wad'
         files.append(wad('override/' + r, 'override/' + r, os.path.join(BK, r)))
     for o in ('00', '01'):
-        r = W + 'Players/TukurXX%s.wad' % o
-        files.append(wad('override/' + r, 'game/' + r, os.path.join(PC, 'game', r), [BLAKE]))
+        r = W + 'Players/Robredo%s.wad' % o
+        files.append(wad('override/' + r, 'game/' + r, os.path.join(PC, 'game', r), [BODY]))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    data = b'TSUP1' + struct.pack('<I', len(files)) + b''.join(files)
+    data = b'TSUP2' + struct.pack('<I', len(files)) + b''.join(files)
     open(OUT, 'wb').write(gzip.compress(data, 9, mtime=0))
     print(OUT, len(data), '->', os.path.getsize(OUT))
