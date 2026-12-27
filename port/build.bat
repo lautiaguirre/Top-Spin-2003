@@ -7,7 +7,7 @@ if not exist obj mkdir obj
 
 rem ---- TopSpinCore.dll (runtime)
 cl /nologo /O2 /MT /EHsc /std:c++17 /W3 /Zi /wd4996 /Fo:obj\ /Fd:obj\ ^
-   src\core_main.cpp src\kernel.cpp src\files.cpp src\hooks.cpp src\input.cpp src\d3d_headless.cpp src\gfx.cpp src\render.cpp src\vsh.cpp src\psh.cpp src\testrun.cpp src\xmv.cpp src\audio.cpp src\djokovic.cpp ^
+   src\core_main.cpp src\kernel.cpp src\files.cpp src\hooks.cpp src\input.cpp src\d3d_headless.cpp src\gfx.cpp src\render.cpp src\vsh.cpp src\psh.cpp src\testrun.cpp src\xmv.cpp src\audio.cpp src\djokovic.cpp src\nadal.cpp src\federer.cpp ^
    /LD /Fe:bin\TopSpinCore.dll ^
    /link /DEBUG /OPT:REF shell32.lib winmm.lib user32.lib d3d11.lib dxgi.lib d3dcompiler.lib xaudio2.lib ole32.lib || exit /b 1
 

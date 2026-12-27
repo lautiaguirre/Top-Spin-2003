@@ -1,5 +1,7 @@
 // Djokovic mod (tools\djokovic): match rules that apply only to him. Active when override\djokovic_reglas.txt exists.
-// He is recognised by his Style attribute, 116: a number the game does not have (its table ends at 115), so nobody else can use it.
+// He is recognised by his Style attribute: 116 = "Djoko Prime", 117 = "Djoko 2026", numbers the game does not have (its table ends at
+// 115), so nobody else can use them. Djoko 2026 has the same advantages, but his top spin, risk and drop shots do go out when badly aimed
+// (see kStyle26).
 //   - his own entry in the style table (strokes and running from the rules of the unused style "Becker" of Player.adb)
 //   - In The Zone meter always full
 //   - each shot works on a private copy of its GamePlaySetting.pml block; his copies get a tighter landing area, less scatter, more pace
@@ -7,12 +9,13 @@
 //   - risk and drop shots (RT/LT, R2/L2): the good zone around the line of the meter is twice as wide and the meter runs slower
 // Every hook goes through a stub that keeps all registers, because the game was built with link time code generation.
 #include "core.h"
+#include "nadal.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static const int kStyle = 116;
+static const int kStyle = 116, kStyle26 = 117;
 static bool  g_on;                                     // rules active (the diagnostics below also work without them)
 static bool  g_shotLog = getenv("TOPSPIN_SHOTLOG") != nullptr;
 static uint8_t* g_cur;                                 // strike being launched (inside 0xA3E50)
@@ -27,7 +30,8 @@ struct Rules {                                         // override\djokovic_regl
 } g_r;
 
 template <class T> static T& At(void* p, int off) { return *(T*)((uint8_t*)p + off); }
-static bool IsHim(void* player) { return g_on && player && At<int>(player, 0xADC) == kStyle; }
+static bool IsHim(void* player) { return g_on && player && (At<int>(player, 0xADC) == kStyle || At<int>(player, 0xADC) == kStyle26); }
+static bool Is26(void* player) { return IsHim(player) && At<int>(player, 0xADC) == kStyle26; }
 static bool IsHuman(void* player) { return At<int>(At<void*>(player, 0x74), 8) == 0; }
 
 // ---------------------------------------------------------------- hook stubs
@@ -106,13 +110,18 @@ static void CapX(Range& r, float max) { Cap(r.bad[1], max); Cap(r.good[1], max);
 static void CapY(Range& r, float max) { Cap(r.bad[0], max); Cap(r.bad[1], max); Cap(r.good[0], max); Cap(r.good[1], max); }
 static void Mul(uint8_t* cfg, std::initializer_list<int> offs, float k) { for (int o : offs) At<float>(cfg, o) *= k; }
 
-static void TuneShot(uint8_t* cfg, int type) {         // cfg: private copy of a Strike item; In/Out are fractions of half the court
+static void TuneShot(uint8_t* cfg, int type, bool is26) {         // cfg: private copy of a Strike item; In/Out are fractions of half the court
     Range *inX = &At<Range>(cfg, 0x04), *inY = inX + 1, *outX = inX + 2, *outY = inX + 3;
     if (type == SAFE) {                                // a normal shot of his is a good one: deeper and wider than anybody's
         for (float* v : { &inX->good[1], &inX->bad[1] }) *v = 0.84f;
         for (float* v : { &outX->good[1], &outX->bad[1] }) *v = 0.90f;
         for (float* v : { &inY->good[0], &inY->good[1], &inY->bad[0], &inY->bad[1] }) *v = 0.80f;
         for (float* v : { &outY->good[0], &outY->good[1], &outY->bad[0], &outY->bad[1] }) *v = 0.88f;
+    } else if (is26 && (type == TOPSPIN || type == RISK)) {        // held too long, the aim goes past the lines (risk: the game's own limits)
+        if (type == TOPSPIN) {
+            outX->bad[1] = outX->good[1] = 1.06f;
+            for (float* v : { &outY->good[0], &outY->good[1], &outY->bad[0], &outY->bad[1] }) *v = 1.12f;
+        }
     } else if (type != DROP) {
         float x = type == RISK ? 0.95f : 0.94f, y = type == RISK ? 0.94f : 0.92f;
         CapX(*outX, x); CapY(*outY, y); CapX(*inX, x - 0.02f); CapY(*inY, y - 0.02f);
@@ -124,7 +133,8 @@ static void TuneShot(uint8_t* cfg, int type) {         // cfg: private copy of a
 }
 static void ShotConfig(uint8_t* cfg, uint32_t*) {
     uint8_t* strike = cfg - 0x47C;
-    if (IsHim(At<void*>(strike, 0x1A0))) TuneShot(cfg, At<int>(strike, 0x3DC));
+    void* p = At<void*>(strike, 0x1A0);
+    if (IsHim(p)) TuneShot(cfg, At<int>(strike, 0x3DC), Is26(p));
 }
 static void ServeConfig(uint8_t* cfg, uint32_t*) {
     if (!IsHim(At<void*>(cfg - 0x1F8, 0x90))) return;
@@ -150,7 +160,7 @@ static void MeterPre(uint8_t* s, uint32_t*) {
     if ((type != RISK && type != DROP) || At<uint8_t>(s, 0x43C) || !IsHim(p)) return;
     float v = At<float>(s, 0x440), d = fabsf(v - 0.5f);
     if (!IsHuman(p) && v < At<float>(s, 0x448)) return;
-    float miss = d <= g_r.zona_linea ? 0 : 0.15f + (d - g_r.zona_linea) * 0.6f;                         // just past the zone: a small error, not a big one
+    float miss = d <= g_r.zona_linea ? 0 : Is26(p) ? d : 0.15f + (d - g_r.zona_linea) * 0.6f;           // just past the zone: a small error, not a big one
     g_meterSet = true; g_meterOld = v; At<float>(s, 0x440) = v < 0.5f ? 0.5f - miss : 0.5f + miss;
 }
 static void MeterPost(uint8_t* s, uint32_t*) {
@@ -163,7 +173,9 @@ static void MeterPost(uint8_t* s, uint32_t*) {
 static bool CannotMiss(uint8_t* s) {
     int type = At<int>(s, 0x3E0);
     if (!IsHim(At<void*>(s, 0x1A0))) return false;
-    if (type == TOPSPIN || type == SAFE) return true;
+    if (type == TOPSPIN) return !Is26(At<void*>(s, 0x1A0));
+    if (type == SAFE) return true;
+    if ((type == RISK || type == DROP) && Is26(At<void*>(s, 0x1A0))) return fabsf(At<float>(s, 0x440) - 0.5f) <= g_r.zona_linea;   // well timed: in
     return type == LOB && At<float>(s, 0x6CC) >= g_r.globo_minimo;
 }
 static void KeepIn(uint8_t* s, float* xy) {
@@ -174,11 +186,22 @@ static void KeepIn(uint8_t* s, float* xy) {
     if (fabsf(xy[1]) > w) xy[1] = xy[1] < 0 ? -w : w;
 }
 static void Shank(uint8_t* s, uint32_t*) { if (CannotMiss(s)) At<uint8_t>(s, 0x708) = 0; }              // 0xA2940: random mishit
-static void Scatter(uint8_t* desc, uint32_t* a) { KeepIn((uint8_t*)a[0], (float*)desc + 4); }          // 0xA2E50: adds the error to the target
+// Drop shot of Djoko 2026 released too late: the game only makes it longer, never out. It also drifts to the side he was aiming at.
+// (Released too early the game already sends it to the net.)
+static void DropWide(uint8_t* s, float* xy) {
+    float d = At<float>(s, 0x440) - 0.5f;
+    if (At<int>(s, 0x3DC) != DROP || d <= g_r.zona_linea || !Is26(At<void*>(s, 0x1A0))) return;
+    float t = (d - g_r.zona_linea) / (0.501f - g_r.zona_linea), w = *(float*)0x412D04 * 0.5f, k = 150 + 350 * (t > 1 ? 1 : t);
+    xy[1] += xy[1] < 0 ? -k : k;
+    if (fabsf(xy[1]) > w + 200) xy[1] = xy[1] < 0 ? -w - 200 : w + 200;
+}
+static void Scatter(uint8_t* desc, uint32_t* a) {                                                      // 0xA2E50: adds the error to the target
+    KeepIn((uint8_t*)a[0], (float*)desc + 4); DropWide((uint8_t*)a[0], (float*)desc + 4);
+}
 
 // ---------------------------------------------------------------- diagnostics (TOPSPIN_SHOTLOG): every shot and where it bounced
 static float g_target[3]; static int g_solved; static uint8_t* g_flying; static float g_lastZ, g_lastX, g_lastY, g_side; static int g_flyStyle, g_flyType, g_shots;
-static void LaunchPre(uint8_t* s, uint32_t*) { g_cur = s; g_solved = -1; }
+static void LaunchPre(uint8_t* s, uint32_t* a) { g_cur = s; g_solved = -1; NadalLaunch(s, (float*)a[0]); }
 static void SolvePre(uint8_t*, uint32_t* a) {                                                          // 0xB0850(desc, ...): trajectory to the target
     if (!g_cur) return;
     KeepIn(g_cur, (float*)a[0]);
@@ -249,6 +272,7 @@ static void PlayerFrame(uint8_t* p, uint32_t*) {
         uint8_t* team = At<uint8_t*>(p, 0xAF0);
         if (At<uint8_t*>(team, 0x34) == At<uint8_t*>(p, 0xAEC)) FillZone(team);
     }
+    NadalFrame(p);
     if (g_shotLog) { BallTrack(p); BotFrame(p); }
 }
 
@@ -267,7 +291,7 @@ static void StyleEntry() {
     uint8_t* s = mem;
     auto b = [&](std::initializer_list<int> l) { for (int x : l) *s++ = (uint8_t)x; };
     auto d = [&](uint32_t v) { memcpy(s, &v, 4); s += 4; };
-    b({ 0x83, 0xF9, kStyle - 100, 0x75, 0x0F, 0x81, 0xFA }); d(0x2FC988);                              // cmp ecx,16; jne A; cmp edx,2FC988h
+    b({ 0x83, 0xF9, kStyle - 100, 0x74, 0x05, 0x83, 0xF9, kStyle26 - 100, 0x75, 0x0F, 0x81, 0xFA }); d(0x2FC988);   // cmp ecx,16; je +5; cmp ecx,17; jne A; cmp edx,2FC988h
     b({ 0x75, 0x07, 0xB9 }); d(((uint32_t)(uintptr_t)e - 0x2FC988) >> 4);                              // jne A; mov ecx,index of e (wraps)
     b({ 0xEB, 0x06, 0x3B, 0xCB, 0x7C, 0x02, 0x33, 0xC9, 0xE9 }); d((uint32_t)(uintptr_t)(site + 6) - (uint32_t)(uintptr_t)(s + 4));   // jmp B; A: old code; B: jmp back
     DWORD prot; VirtualProtect(site, 6, PAGE_EXECUTE_READWRITE, &prot);
@@ -287,7 +311,8 @@ void DjokovicInstall() {
                 for (auto& e : k) if (!strcmp(e.n, name)) *e.v = v < e.lo ? e.lo : v > e.hi ? e.hi : v;
         fclose(f);
     }
-    if (!g_on && !g_shotLog) return;
+    bool nadal = NadalInstall(g_shotLog);                                                             // nadal.cpp: uses the launch and frame hooks
+    if (!g_on && !nadal && !g_shotLog) return;
     if (g_on) StyleEntry();
     int n = 0;
     n += Hook("shot settings", 0x947C0, 1, nullptr, ShotConfig, { 0x9C4F4 });

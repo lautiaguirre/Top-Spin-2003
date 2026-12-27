@@ -1,7 +1,7 @@
-﻿# Pone "Top Spin (PC)" en la última versión (Nadal y Djokovic), desde la versión con Federer o la versión con Nadal.
+﻿# Pone "Top Spin (PC)" en la última versión, desde la versión con Federer, la de Nadal o la de Djokovic.
 #   Doble clic en Actualizar.bat, o:  powershell -ExecutionPolicy Bypass -File Actualizar.ps1 -Carpeta "D:\Top Spin (PC)"
 # Los .bin traen solo lo nuevo; el resto se toma de los archivos que ya están en esa carpeta (formato: port\tools\make_update.py).
-# Primero arma y comprueba todo en memoria. Si algo no coincide, no toca nada. Guarda lo anterior en "respaldo antes de ...".
+# Primero arma y comprueba todo en memoria. Si algo no coincide, no toca nada. Guarda lo anterior en "respaldo <fecha>".
 param([string]$Carpeta = '')
 $ErrorActionPreference = 'Stop'
 
@@ -19,7 +19,7 @@ public class TopSpinUpdate
     static readonly uint[] Crc = MakeCrc();
     readonly string root;
     BinaryReader r;
-    bool byContent;
+    int format;
     public List<string> Paths = new List<string>();
     public List<byte[]> Contents = new List<byte[]>();
 
@@ -61,7 +61,7 @@ public class TopSpinUpdate
         int made = Paths.IndexOf(rel);                  // already built by the previous step
         if (made < 0 && !File.Exists(p)) throw new Exception("Falta el archivo " + rel);
         byte[] d = made < 0 ? File.ReadAllBytes(p) : Contents[made];
-        if (!Same(wad && byContent ? Content(d) : Sha(d), want)) throw new Exception("El archivo " + rel + " no es el de una versión conocida.");
+        if (!Same(wad ? Content(d) : Sha(d), want)) throw new Exception("El archivo " + rel + " no es el de una versión conocida.");
         return d;
     }
 
@@ -146,11 +146,11 @@ public class TopSpinUpdate
 
     byte[] Wad()
     {
-        byte[] d = Ref(true);
+        byte[] d = Ref(format >= 2);
         MemoryStream ext = new MemoryStream();
         for (int e = r.ReadInt32(); e > 0; e--)
         {
-            byte[] x = Ref();
+            byte[] x = Ref(format >= 3);
             int c = BitConverter.ToUInt16(x, 8);
             for (int k = 0; k < c; k++) { uint o = U32(x, 0x28 + 8 * k); if (IsBlock(x, o)) Unpack(x, (int)o, (int)U32(x, 0x24 + 8 * k), ext); }
         }
@@ -196,8 +196,8 @@ public class TopSpinUpdate
         m.Position = 0;
         r = new BinaryReader(m);
         string magic = Encoding.ASCII.GetString(r.ReadBytes(5));
-        if (magic != "TSUP1" && magic != "TSUP2") throw new Exception(Path.GetFileName(package) + " no es válido. Volvé a descargarlo.");
-        byContent = magic == "TSUP2";
+        if (magic != "TSUP1" && magic != "TSUP2" && magic != "TSUP3") throw new Exception(Path.GetFileName(package) + " no es válido. Volvé a descargarlo.");
+        format = magic[4] - '0';
         for (int n = r.ReadInt32(); n > 0; n--)
         {
             int kind = r.ReadByte();
@@ -230,17 +230,22 @@ try {
     }
     if (-not (Test-Path -LiteralPath (Join-Path $Carpeta 'TopSpinCore.dll'))) { throw 'Esa no es la carpeta del juego: no tiene TopSpinCore.dll.' }
     $Carpeta = (Resolve-Path -LiteralPath $Carpeta).ProviderPath
-    $tieneNadal = Test-Path -LiteralPath (Join-Path $Carpeta 'override\nadal_moves.txt')
-    if (Test-Path -LiteralPath (Join-Path $Carpeta 'override\djokovic_reglas.txt')) { Write-Host 'Esta carpeta ya tiene a Nadal y a Djokovic. No hace falta actualizar.' -ForegroundColor Green; exit 0 }
+    # cada paso y el archivo que muestra que ya está puesto
+    $pasos = @(
+        @('nadal.bin', 'override\nadal_moves.txt'),
+        @('djokovic.bin', 'override\djokovic_reglas.txt'),
+        @('djoko2026.bin', 'override\nadal_reglas.txt')
+    )
+    $faltan = @($pasos | Where-Object { -not (Test-Path -LiteralPath (Join-Path $Carpeta $_[1])) } | ForEach-Object { $_[0] })
+    if (-not $faltan) { Write-Host 'Esta carpeta ya tiene la última versión. No hace falta actualizar.' -ForegroundColor Green; exit 0 }
     $exe = Join-Path $Carpeta 'Jugar Top Spin.exe'
     if (Get-Process | Where-Object { $_.Path -eq $exe }) { throw 'El juego está abierto. Cerralo y volvé a probar.' }
 
     Write-Host 'Comprobando y armando los archivos (tarda unos segundos)...'
     $u = New-Object TopSpinUpdate $Carpeta
-    if (-not $tieneNadal) { $u.Build((Join-Path $PSScriptRoot 'nadal.bin')) }
-    $u.Build((Join-Path $PSScriptRoot 'djokovic.bin'))
+    foreach ($f in $faltan) { $u.Build((Join-Path $PSScriptRoot $f)) }
 
-    $resp = Join-Path $Carpeta $(if ($tieneNadal) { 'respaldo antes de Djokovic' } else { 'respaldo antes de Nadal y Djokovic' })
+    $resp = Join-Path $Carpeta ('respaldo ' + (Get-Date -Format 'yyyy-MM-dd HH.mm.ss'))
     foreach ($rel in $u.Paths) {
         $src = Join-Path $Carpeta $rel
         $dst = Join-Path $resp $rel
@@ -249,8 +254,8 @@ try {
             Copy-Item -LiteralPath $src -Destination $dst
         }
     }
-    # djokovic_reglas.txt va último: es la marca de que la actualización terminó
-    $orden = 0..($u.Paths.Count - 1) | Sort-Object { $u.Paths[$_] -like '*djokovic_reglas.txt' }
+    # el archivo del último paso va al final: es la marca de que la actualización terminó
+    $orden = 0..($u.Paths.Count - 1) | Sort-Object { $u.Paths[$_] -eq $pasos[-1][1] }
     try {
         foreach ($i in $orden) {
             $dst = Join-Path $Carpeta $u.Paths[$i]
@@ -269,7 +274,7 @@ try {
         throw
     }
     Write-Host ''
-    Write-Host 'Listo: Nadal y Djokovic ya están en el juego (en la grilla, a la derecha de Kuerten).' -ForegroundColor Green
+    Write-Host 'Listo: el juego quedó en la última versión.' -ForegroundColor Green
     exit 0
 }
 catch {

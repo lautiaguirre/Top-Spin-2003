@@ -1,15 +1,17 @@
-# Builds actualizacion\djokovic.bin: the step from the Nadal version to the Djokovic version of "Top Spin (PC)".
-#   python port\tools\make_update.py
-# (actualizacion\nadal.bin, Federer -> Nadal, was built by the version of this file in commit 19fb28a and stays as it is.)
+# Builds the next step of the updater: what changed between the last published version and "Top Spin (PC)".
+#   python port\tools\make_update.py <folder with the last published version> <actualizacion\name.bin>
+# The published version = a copy of an older "Top Spin (PC)" brought up to date with actualizacion\Actualizar.ps1.
+# Afterwards add the package and its marker file to $pasos in Actualizar.ps1. Published packages are never rebuilt:
+# nadal.bin (Federer -> Nadal), djokovic.bin (Nadal -> Djokovic), djoko2026.bin (Djokovic -> 2026-12-27).
 # The package holds only what is new. Everything that comes from the game is a reference ("copy N bytes from offset X")
 # to files the player already has, compared after decompressing the PAM-ZLB blocks. Actualizar.ps1 applies it.
 #
-# Format (gzip): b"TSUP2", u32 files, then per file: u8 kind, str path, and
+# Format (gzip): b"TSUP3", u32 files, then per file: u8 kind, str path, and
 #   kind 0 (whole file)  : bytes
 #   kind 1 (plain delta) : base, extras, delta
 #   kind 2 (PAM_PAK)     : base, extras, u32 blocks, per block: u32 table index, delta
-#   base / extra = str path + sha256 (kind 2 base: content(), because every PC compresses the blocks a little differently;
-#   in TSUP1 also the sha256 of the file).   delta = u32 size, sha256 of the result, u32 ops, ops (i32 offset or -1,
+#   base / extra = str path + sha256 (in kind 2 content(), because every PC compresses the blocks a little differently;
+#   TSUP1: sha256 of the file; TSUP2: content() only for the base).   delta = u32 size, sha256 of the result, u32 ops, ops (i32 offset or -1,
 #   u32 length), bytes with the new data.   str / bytes = u32 length + data.
 # Source of a delta: kind 1 = base + extras; kind 2 = old block with the same index + every block of the extras.
 import gzip, hashlib, os, struct, sys
@@ -19,14 +21,12 @@ import mod_player_name as m
 
 ROOT = m.ROOT
 PC = os.path.join(ROOT, 'Top Spin (PC)')
-BK = os.path.join(HERE, 'djokovic', 'backup')        # the Nadal version
-OUT = os.path.join(ROOT, 'actualizacion', 'djokovic.bin')
 B = 8                 # match unit
 MIN = 16              # shorter matches are not worth an op
 
-W = 'Media/Wads/'
-RUIS = ['Media/%sRui/ST_Profils_M.rui' % p for p in ('', 'MenuPart/', 'CareerPart/', 'PlayerCreatorMenuPart/')]
-BODY = 'game/' + W + 'Players/Robredo00.wad'           # Djokovic's model is built on this body
+PLAYERS = 'override/Media/Wads/Players/'
+# other files a new player is built on: Djoko 2026 = the same model as Djokovic
+EXTRAS = {PLAYERS + 'Houston00.wad': [PLAYERS + 'Robredo00.wad'], PLAYERS + 'Houston01.wad': [PLAYERS + 'Robredo00.wad']}
 
 
 def rd(p):
@@ -149,30 +149,56 @@ def wad(rel, base_rel, base, extras=()):
         if a != b:
             res.append(struct.pack('<I', k) + delta(a + ext, b, 'bloque %d' % k))
     return b'\2' + s_(rel) + s_(base_rel) + content(old) + struct.pack('<I', len(extras)) + \
-        b''.join(ref(e, os.path.join(PC, e)) for e in extras) + struct.pack('<I', len(res)) + b''.join(res)
+        b''.join(s_(e) + content(rd(os.path.join(PC, e))) for e in extras) + struct.pack('<I', len(res)) + b''.join(res)
 
 
 def dll():
     """The port's own code, without the path of the build folder in its debug record."""
     d = rd(os.path.join(PC, 'TopSpinCore.dll'))
-    i = d.index(b'TopSpinCore.pdb\0')
+    i = d.find(b'TopSpinCore.pdb\0')
+    if i < 0:                                          # built without /DEBUG
+        return d
     s = d.rindex(b'RSDS', 0, i) + 24
     return d[:s] + b'TopSpinCore.pdb'.ljust(i + 15 - s, b'\0') + d[i + 15:]
 
 
+def changed(old):
+    """Files of the game folder that are new or different, the ones other files are built on first."""
+    res = []
+    for top in ('', 'override', 'symbols'):
+        for d, sub, names in os.walk(os.path.join(PC, top)):
+            if not top:
+                sub[:] = []
+            for n in names:
+                p = os.path.join(d, n)
+                rel = os.path.relpath(p, PC).replace(os.sep, '/')
+                q = os.path.join(old, rel)
+                if n.endswith('.log'):
+                    continue
+                a, b = dll() if rel == 'TopSpinCore.dll' else rd(p), rd(q) if os.path.exists(q) else None
+                if a != b and not (b and n.endswith('.wad') and content(a) == content(b)):
+                    res.append(rel)
+    gone = [os.path.join(d, n) for d, _, names in os.walk(os.path.join(old, 'override')) for n in names
+            if not os.path.exists(os.path.join(PC, os.path.relpath(os.path.join(d, n), old)))]
+    assert not gone, 'the updater does not delete files: %s' % gone
+    return sorted(res, key=lambda x: (x in EXTRAS, x))
+
+
 if __name__ == '__main__':
-    files = [whole('TopSpinCore.dll', dll())]
-    for r in ('LEEME.txt', 'override/djokovic_reglas.txt'):
-        files.append(whole(r, rd(os.path.join(PC, r))))
-    for r in RUIS:
-        files.append(plain('override/' + r, 'override/' + r, os.path.join(BK, r), ['game/' + r]))
-    for n in ('Db', 'GameIni', 'GamePart'):
-        r = W + n + '.wad'
-        files.append(wad('override/' + r, 'override/' + r, os.path.join(BK, r)))
-    for o in ('00', '01'):
-        r = W + 'Players/Robredo%s.wad' % o
-        files.append(wad('override/' + r, 'game/' + r, os.path.join(PC, 'game', r), [BODY]))
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    data = b'TSUP2' + struct.pack('<I', len(files)) + b''.join(files)
-    open(OUT, 'wb').write(gzip.compress(data, 9, mtime=0))
-    print(OUT, len(data), '->', os.path.getsize(OUT))
+    old, out = sys.argv[1:]
+    files = []
+    for rel in changed(old):
+        disc = rel.replace('override/', 'game/', 1)
+        base = rel if os.path.exists(os.path.join(old, rel)) else disc
+        path = os.path.join(old if base == rel else PC, base)
+        if rel.endswith('.wad'):
+            files.append(wad(rel, base, path, EXTRAS.get(rel, [])))
+        elif rel.endswith('.rui'):
+            files.append(plain(rel, base, path, [disc]))
+        else:
+            d = dll() if rel == 'TopSpinCore.dll' else rd(os.path.join(PC, rel))
+            assert rel == 'TopSpinCore.dll' or rel.endswith('.txt'), rel      # nothing of the game goes whole
+            files.append(whole(rel, d))
+    data = b'TSUP3' + struct.pack('<I', len(files)) + b''.join(files)
+    open(out, 'wb').write(gzip.compress(data, 9, mtime=0))
+    print(out, len(data), '->', os.path.getsize(out))

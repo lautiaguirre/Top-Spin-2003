@@ -13,7 +13,7 @@ A, BK = os.path.join(HERE, 'assets'), os.path.join(HERE, 'backup')
 W_ = os.path.join('Media', 'Wads')
 WADS = [os.path.join(W_, 'Players', 'TukurXX%s.wad' % o) for o in ('00', '01')]
 RUIS = [os.path.join('Media', p, 'ST_Profils_M.rui') for p in ('Rui', 'MenuPart\\Rui', 'CareerPart\\Rui', 'PlayerCreatorMenuPart\\Rui')]
-FILES = WADS + [os.path.join(W_, 'GameIni.wad'), os.path.join(W_, 'Db.wad')] + RUIS + [os.path.join(W_, 'GamePart.wad'), 'nadal_moves.txt']
+FILES = WADS + [os.path.join(W_, 'GameIni.wad'), os.path.join(W_, 'Db.wad')] + RUIS + [os.path.join(W_, 'GamePart.wad'), 'nadal_moves.txt', 'nadal_reglas.txt']
 ORDER = ['Kuerten', 'TukurXX', 'GrosJea', 'BlakeXX', 'Robredo']       # new order of these five consecutive slots
 STYLE, STYLE_ID = 'Hewitt', '102'         # 102 = 'Chang' in the exe's style table: free, two-handed backhand -> src\moves.py
 INI = (b'[General]\r\n\r\nNewLod = 1\r\n\r\nShadow = ShadowTShirtShort.ooo\r\nName = Hewitt\r\nShortName = Nad\r\n'
@@ -22,7 +22,7 @@ ATTR = {
     'MoveSpeed': 10, 'AccelSpeed': 10, 'Endurance': 7, 'Style': STYLE_ID, 'PlayStyle': 0,
     'Forehand': 10, 'ForehandPower': 10, 'ForehandAccuracy': 8, 'ForehandAngle': 9, 'ForehandFx': 10,
     'Backhand': 9, 'BackhandPower': 8, 'BackhandAccuracy': 8, 'BackhandAngle': 8, 'BackhandFx': 8,
-    'Serve': 7, 'ServePower': 7, 'ServeAccuracy': 7, 'ServeAngle': 7, 'ServeFx': 8, 'ServeMastery': 7,
+    'Serve': 8, 'ServePower': 8, 'ServeAccuracy': 8, 'ServeAngle': 8, 'ServeFx': 9, 'ServeMastery': 8,
     'Volley': 6, 'VolleyPower': 6, 'VolleyAccuracy': 6, 'VolleyAngle': 6, 'VolleyFx': 5, 'VolleyMastery': 6,
 }
 # profile fields: same category as the top players; country / nationality texts = Robredo's (Spain)
@@ -185,16 +185,34 @@ def rui():
         m.write(rel, t2)
 
 
+REGLAS = '''# Latigazo de Nadal con mas fuerza (lo lee TopSpinCore.dll al empezar cada partido). Sin este archivo pega como siempre.
+# Se aplica a los drives con latigazo a los que llega muy justo despues de correr. No cambia adonde va la pelota.
+# Fuerza respecto de un drive normal: 1.15 = 15 % mas rapido.
+potencia_latigazo = 1.15
+# Metros que tuvo que correr hacia el costado desde que le pego el rival.
+corrida_metros = 3.5
+# Velocidad (metros por segundo) a la que todavia venia corriendo justo antes de pegarle (si llega estirado vale igual).
+apuro = 2.5
+'''.replace('\n', '\r\n').encode('ascii')
+
+
+def rule_files(new):
+    import moves as mv
+    ids = sorted(new[i] for i in mv.LASSO + mv.CLAY)
+    m.write(FILES[-2], b'Nadal: estilo de juego propio (golpes y corrida)\r\nlatigo = ' + ' '.join(map(str, ids)).encode() + b'\r\n')
+    m.write(FILES[-1], REGLAS)
+
+
 def moves():
     """His own strokes and run: GamePart.wad (Player.art, Player.adb); nadal_moves.txt turns on the matching patch of the
     port (core_main.cpp: the style 102 also picks its own running rules)."""
     import moves as mv
-    rel = FILES[-2]
+    rel = FILES[-3]
     names, p = fe.by_name(base(rel))
     art, new = mv.build_art(p.data(names['Player.art']), p.data(names['Player.evx']))
     adb = mv.build_adb(p.data(names['Player.adb']), new)
     m.write(rel, fe.rebuild(rd(base(rel)), {names['Player.art']: art, names['Player.adb']: adb}))
-    m.write(FILES[-1], b'Nadal: estilo de juego propio (golpes y corrida)\r\n')
+    rule_files(new)
 
 
 if __name__ == '__main__':

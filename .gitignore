@@ -24,7 +24,7 @@
 !/port/tests/scenarios/
 
 # port/tools: solo los scripts, sin modelos, texturas ni copias de archivos del juego
-/port/tools/**/assets/
+/port/tools/**/assets*/
 /port/tools/**/backup/
 /port/tools/**/base_v2/
 /port/tools/*.dds

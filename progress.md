@@ -889,3 +889,58 @@ PENDIENTE: X (slice) no tiene recorte; saque sin medir después de achicar el bl
 - CORREGIDO (2026-12-26, aviso del usuario): Djokovic se deslizaba también en dura. `build_adb` agregaba su estilo a las 19 reglas `Style=Clay`;
   en polvo el juego ya las pide solo, así que se sacó. El registro de tiros ahora muestra la animación (`anim`, 985..1003 = deslizadas):
   dura 0 en 15 golpes suyos, polvo sí (990). Instalado en `Top Spin (PC)`.
+
+## Sesión 2026-12-27: saque y latigazo de Nadal
+HECHO (copiado a `Top Spin (PC)`; lo anterior está en `port\tools\nadal\backup\antes_latigazo\`: DLL, Db.wad, nadal_moves.txt):
+- Saque de Nadal 7 -> 8 (4 estrellas); volea sigue en 6 (3 estrellas). Visto en la pantalla de elección de jugador. Las estrellas aparecen
+  con una animación: una captura tomada justo al cambiar de jugador muestra menos.
+- `port\src\nadal.cpp` (nuevo): el drive con animación de látigo sale x1,15 si Nadal corrió de costado >= 3,5 m desde el tiro del rival y llegó
+  apurado (>= 2,5 m/s antes del golpe, o calidad < 1). Sólo safe, TopSpin y risk. Sin ayuda de puntería: el blanco es el que elige el juego.
+  Valores en `override\nadal_reglas.txt`; ids de látigo en `nadal_moves.txt` (`latigo =`). Vale también si lo maneja la máquina.
+- El x1,15 es sobre la velocidad de un tiro normal: se descuenta la penalidad por llegar estirado, y la devolución de emergencia
+  (0xA4D70, pace -1, unos 84 km/h) pasa a ser un golpe normal.
+- Usa los ganchos de `djokovic.cpp` (NadalLaunch, NadalFrame, NadalInstall): la DLL tiene que compilar los dos archivos.
+MEDIDO (Nadal manejado por la máquina, `TOPSPIN_SHOTLOG=1`): 6 latigazos con corrida, 150 a 207 km/h. De los 4 de la última corrida, 3 picaron
+adentro y al otro lo devolvió Djokovic sin que el registro anotara el pique. Llegando cómodo no se aplica. Sin cierres en los partidos.
+SIN PROBAR: el latigazo con una persona al control.
+
+## Sesión 2026-12-27: Federer, voleas y backhand 5 estrellas, saque que no se va por los costados
+- `port\tools\federer\stats.py` (`--pc` = también `Top Spin (PC)`): Backhand y Volley 10 (antes 7 y 9) con sus subatributos; Forehand y Serve
+  siguen en 9 (4 estrellas). `mod_djokovic.py` lo llama al final, porque regenera Db.wad desde su respaldo.
+- `port\src\federer.cpp`: gancho en 0x9F68B (llamada a 0x9ED70, lanzamiento del saque; this = saque, blanco x/y en +0x94/+0x98, límites de
+  puntería en +0x170..+0x184). Mete el blanco 30 cm adentro del cuadro: líneas laterales, línea central y largo. El saque fuerte (RT/LT) mal
+  soltado sigue fallando, porque el juego cambia el largo después (medidor > 0,65 largo, < 0,35 a la red).
+  Vale también si lo maneja la máquina. Comparte Style 101 con Sampras: se lo reconoce por Backhand = Volley > Forehand = Serve
+  (+0xA58, +0xA6C, +0xA44, +0xA80). SI SE CAMBIAN LAS ESTRELLAS, CAMBIAR TAMBIÉN `IsFederer`.
+- Registro: "mod: Federer's serve rule on" al empezar el partido y "mod: Federer's serve kept in" en cada saque corregido.
+- NO PROBADO en partido (el usuario pidió probarlo él).
+
+## Sesión 2026-12-27: "Djoko Prime" y "Djoko 2026"
+HECHO (en `port\bin\override` y en `Top Spin (PC)`):
+- Djokovic pasa a llamarse **Djoko Prime** (registro Robredo, Style 116). A su derecha, **Djoko 2026** (registro y archivos Houston00/01,
+  Style 117): mismo modelo, estrellas y atributos, con chomba verde, short azul marino y zapatillas blancas.
+- La grilla tiene 16 lugares fijos: SALIÓ P. Houston (jugador ficticio) y Grosjean bajó a su lugar (fila de abajo, al lado de Blake).
+  Fila de arriba: Sampras Hewitt DelPotro Federer Kuerten Nadal DjokoPrime Djoko2026.
+- `djoko.py`, `art.py` y `look.py` aceptan `2026` como segundo argumento (salida `S/out26` -> `assets2026\`). `mod_djokovic.py` instala a los dos;
+  en Db.wad los campos de Houston apuntan a los de Robredo salvo nombres, orden y Style. `TOPSPIN_OVERRIDE` = otra carpeta de salida.
+- Reglas (`djokovic.cpp`, `Is26`): 2026 conserva moral llena, zona buena de 0,30 y medidor lento. Cambia sólo el tiro mal apuntado: B puede
+  pasar las líneas, RT usa los límites originales del juego y LT soltado tarde se abre hacia el costado (soltado temprano va a la red, como en
+  el juego). RT y LT soltados dentro de la zona naranja siempre entran (`CannotMiss`). Seguro (A) y globo (Y) quedan como en Prime.
+- `par.py`: `TOPSPIN_BIN` = carpeta con otra compilación. El `meter` del registro de tiros es el ya corregido: en Prime 0,65 = apenas fuera de zona.
+- `port\bin\respaldo_antes_djoko2026\`: archivos de `Top Spin (PC)` reemplazados (su Db.wad ya tenía a Djoko 2026: no sirve para volver
+  atrás; para eso está `mod_djokovic.py --undo`).
+VERIFICADO con lo instalado: grilla, estrellas, cara a cara, partido y marcador; 11/11 ganchos, sin cierres. Afuera, 2026: B 2 de 17,
+A 0 de 9, Y 0 de 1; con la DLL final, RT y LT: en la zona naranja 0 de 6, fuera de ella 9 de 9 (uno a la red). Prime: B 0 de 5, LT 0 de 6, RT 2 de 5 (soltados lejos de la línea, igual que antes).
+PENDIENTE: no se probaron el modo carrera ni la segunda ropa (es la misma) de Djoko 2026.
+
+## Sesión 2026-12-27: retratos del selector de Nadal, Djoko Prime y Djoko 2026
+HECHO (en `port\bin\override` y en `Top Spin (PC)`; sólo cambia `GameIni.wad`; lo anterior está en `port\bin\respaldo_antes_retratos\`):
+- `port\tools\retratos\retratos.py <carpeta de trabajo> [nadal prime 2026] [-draft]`: dibuja `Vignette1.png` (256x256, la grande) y
+  `VignetteVisage.png` (64x64, la grilla) desde el modelo del juego y los deja en `assets\` de cada jugador (`-draft` = prueba rápida, sólo en la
+  carpeta de trabajo). `pose.py` = brazos, dedos, raqueta y cabeza; `render.py` = luz, sombras y oclusión. `instalar.py [--pc]` = los pone en `GameIni.wad`.
+- Nadal y Prime con la raqueta al hombro (como Federer y Sampras), 2026 de brazos cruzados (como Del Potro).
+- Encuadre: el recuadro del menú va de x = 45 a 203 de la imagen de 256; las originales ocupan unos 165 px de ancho y tocan el borde de abajo.
+- `mod_djokovic.py` llama a `instalar.py` al final (regenera `GameIni.wad` desde su respaldo, que tiene el retrato viejo de Nadal). OJO: los
+  `portrait()` de `nadal\src\art.py` y `djokovic\src\art.py` son los viejos: no copiar sus Vignette*.png a `assets\`.
+- Textura por lote: ojos de Nadal = segunda textura del objeto; cuerdas de la raqueta = segunda textura, recortada por alfa.
+VERIFICADO: una pasada por el selector del juego (grilla y los tres en grande), sin cierres. `mod_djokovic.py` no se volvió a correr entero.

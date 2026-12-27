@@ -1,17 +1,19 @@
 # Novak Djokovic: the game's own polo-shirt body (Robredo: jointed head, collar, hands) fitted to the user's 3D model and painted from
-# the user's picture; the hair is the model's own mesh.   python port\tools\djokovic\src\djoko.py <S>   -> S\out
+# the user's picture; the hair is the model's own mesh.   python port\tools\djokovic\src\djoko.py <S> [2026]   -> S\out, S\out26
+# 2026 = Djoko 2026: green shirt (colour of the user's picture), navy shorts, white shoes and wristbands; other texture and object names,
+# because both can be on court together.
 from base import *
 import copy
 from scipy.spatial import cKDTree
 from collections import Counter
 import convert as cv, strip; cv.stripify=strip.stripify
 from tex import encode_dxt5
-OUT=S+'/out'; os.makedirs(OUT,exist_ok=True); TAG='Djoko'
+os.makedirs(OUT,exist_ok=True); TAG='Djk26' if V26 else 'Djoko'
 BL=unpack('Robredo00'); L0,TB=objs(BL+'/PlayerLod00.ooo',BL+'/Tex.pak')
 pick=lambda s,n=None:next(o for o in L0 if s in o['name'] and (n is None or len(o['P'])==n))
 rgb=np.asarray(Image.open('Djoko/Djoko imagen.png').convert('RGB')).astype(np.float32)
 lum=lambda a:a[...,:3]@np.array([.3,.59,.11],np.float32); bl=lambda a,s:cv2.GaussianBlur(np.asarray(a,np.float32),(0,0),s)
-SK=np.array([187.,125.,92.]); RED=np.array([190.,27.,33.]); HAIR=np.array([31.,25.,21.])
+SK=np.array([187.,125.,92.]); RED=np.array([190.,27.,33.]); HAIR=np.array([31.,25.,21.]); GREEN=np.array([28.,172.,88.]); NAVY=np.array([21.,28.,58.])
 # ---- picture <-> body (cm, front = -z, his right = -x): scale found by matching the outline of the model with the picture (97 %)
 K=183.2; FR=(949.9,1441.7/K,1470.8,1426./K); BK=(1718.,1443.7/K,1476.9,1435.6/K); EYE=170.75; HX=-.56                  # HX: the head is off centre in the picture
 v,mf=model(); M=v*K*[1,1,-1]
@@ -107,7 +109,9 @@ def plate(cf,mask_col):
     m=nd.binary_erosion(nd.binary_opening(mask_col,iterations=1),iterations=3); l,n=nd.label(m); m=l==1+np.argmax(nd.sum(m,l,range(1,n+1))); return fillout(cf,m),m
 def croc(box,bgcol,white):
     """badge cut out of the picture: colour and opacity"""
-    c=rgb[box[1]:box[3],box[0]:box[2]]; bg=np.median(np.concatenate([c[0],c[-1],c[:,0],c[:,-1]]),0); d=np.linalg.norm(c-bg,axis=2); c4=cv2.resize(c,None,fx=6,fy=6,interpolation=cv2.INTER_CUBIC).clip(0,255); d4=cv2.resize(d,None,fx=6,fy=6,interpolation=cv2.INTER_CUBIC); a=sm((d4-38)/45); l,n=nd.label(a>.4); a=a*(bl((l==1+np.argmax(nd.sum(a>.4,l,range(1,n+1)))).astype(np.float32),1.5)>.05); a=np.maximum(a,nd.binary_fill_holes(a>.5)); return c4,bl(a,1.)
+    c=rgb[box[1]:box[3],box[0]:box[2]]; bg=np.median(np.concatenate([c[0],c[-1],c[:,0],c[:,-1]]),0); d=np.linalg.norm(c-bg,axis=2); c4=cv2.resize(c,None,fx=6,fy=6,interpolation=cv2.INTER_CUBIC).clip(0,255); d4=cv2.resize(d,None,fx=6,fy=6,interpolation=cv2.INTER_CUBIC); a=sm((d4-38)/45); l,n=nd.label(a>.4); a=a*(bl((l==1+np.argmax(nd.sum(a>.4,l,range(1,n+1)))).astype(np.float32),1.5)>.05); a=np.maximum(a,nd.binary_fill_holes(a>.5))
+    if V26: g=sm((c4[...,1]-c4[...,2]-4)/14)[...,None]; c4=c4*(1-g)+c4*np.array([.50,.62,.75])*g      # dark crocodile, as on the green shirt
+    return c4,bl(a,1.)
 def stamp(T,badge,U_,V_,keep):
     c,a=badge; h,w=a.shape; k=(U_>=0)&(U_<=1)&(V_>=0)&(V_<=1)&keep; m=(cv2.remap(a,(U_*(w-1)).astype(np.float32),(V_*(h-1)).astype(np.float32),cv2.INTER_AREA)*k)[...,None]; q=cv2.remap(c,(U_*(w-1)).astype(np.float32),(V_*(h-1)).astype(np.float32),cv2.INTER_LINEAR); T[:]=T*(1-m)+q*m
 CB=(998,350,1044,380); CS=(777,940,808,968); chest,short_=croc(CB,None,1),croc(CS,None,0)
@@ -131,6 +135,7 @@ def shirt_tex():
     seam=16.5-6.5*sm((y-128)/20)                                     # the raglan seams, sleeves and collar stay the game's
     body=sm((seam-abs(x))/3.)*(1-sm((y-149.5)/2.)); wf=body*inF*sm((-nr[...,2]-.15)/.4)*(z<7); wb=body*inB*sm((nr[...,2]-.15)/.4)*(z>4); rest=.45+.55*np.clip(d,.5,1.2)
     T3=N_*(1-(wf+wb)[...,None])+(f_*wf[...,None]+b_*wb[...,None])*rest[...,None]**.5; isl=(p0[...,1]>150.5)&(abs(x)<13)                       # collar
+    if V26: k=(lum(T3)/lum(RED))[...,None]; hi=np.array([110.,222.,155.]); T3=np.where(k<=1,GREEN*np.minimum(k,1)**1.05,GREEN+(hi-GREEN)*np.clip(k-1,0,1))   # shadows and light of the red one
     rgb[CB[1]-4:CB[3]+4,CB[0]-4:CB[2]+4]=save; T3=fillout(T3,cov); keep=(nr[...,2]<-.1)&(z<6)
     # badge drawn from the picture at full sharpness
     bx=lambda b:((b[0]-FR[0])/FR[1]-HX,(b[2]-FR[0])/FR[1]-HX,(FR[2]-b[1])/FR[3],(FR[2]-b[3])/FR[3]); a,b,c,e=bx(CB); stamp(T3,chest,(x-a)/(b-a),(c-y)/(c-e),keep&(x>0)&(wf>-1))
@@ -138,9 +143,11 @@ def shirt_tex():
 def shorts_tex():
     T=native(SO); H_,W_=T.shape[:2]; pos,nr,cov=raster(SO,W_,H_,new[id(SO)]); x,y,z=np.moveaxis(pos,2,0); l=lum(T); al=T[...,3]
     m=(l<bl(l,30)*.62)|(l<95); m=nd.binary_dilation(m,iterations=5); l=cv2.inpaint(l.clip(0,255).astype(np.uint8),m.astype(np.uint8)*255,11,cv2.INPAINT_TELEA).astype(np.float32); med=np.median(l[cov]); l=l*(214/med)**1.0
-    a=np.clip(l,60,244); T3=a[...,None]*np.array([1.0,.995,1.0]); bx=((CS[0]-FR[0])/FR[1],(CS[2]-FR[0])/FR[1],(FR[2]-CS[1])/FR[3],(FR[2]-CS[3])/FR[3]); k=(z<2)&(x<0)&(nr[...,2]<0)
+    a=np.clip(l,60,244); T3=a[...,None]*np.array([1.0,.995,1.0]); badge=short_
+    if V26: k=(a/214)[...,None]; T3=NAVY*k**1.3+14*np.clip(k-1,0,1); badge=chest
+    bx=((CS[0]-FR[0])/FR[1],(CS[2]-FR[0])/FR[1],(FR[2]-CS[1])/FR[3],(FR[2]-CS[3])/FR[3]); k=(z<2)&(x<0)&(nr[...,2]<0)
     # by arc length around the thigh, a little larger than in the picture (seen at an angle there)
-    q=k&cov&(abs(y-(bx[2]+bx[3])/2)<1.5); xl=x[q].min(); u=(x-(xl+1.2))/4.6; h=(bx[2]-bx[3])*1.15; yc=(bx[2]+bx[3])/2+1.; stamp(T3,short_,u,(yc+h/2-y)/h,k); print('shorts edge',round(float(xl),1),'badge height',round(float(yc),1)); return np.dstack([T3,np.minimum(al,45)]).clip(0,255).astype(np.uint8)
+    q=k&cov&(abs(y-(bx[2]+bx[3])/2)<1.5); xl=x[q].min(); u=(x-(xl+1.2))/4.6; h=(bx[2]-bx[3])*1.15; yc=(bx[2]+bx[3])/2+1.; stamp(T3,badge,u,(yc+h/2-y)/h,k); print('shorts edge',round(float(xl),1),'badge height',round(float(yc),1)); return np.dstack([T3,np.minimum(al,45)]).clip(0,255).astype(np.uint8)
 def shoe_tex():
     T=native(pick('CHS')); c=T[...,:3]; l=lum(c); h=cv2.cvtColor(c.astype(np.uint8),cv2.COLOR_RGB2HSV).astype(np.float32); H_,W_=l.shape; yy,xx=np.mgrid[:H_,:W_]; yy=yy/H_;xx=xx/W_
     hb=(xx>.80)&(xx<.93)&(yy>.05)&(yy<.27); l=np.where(bl(hb.astype(np.float32),2)>.5,bl(l,9),l)
@@ -148,6 +155,7 @@ def shoe_tex():
     white=np.clip(l*1.10+12,0,246)[...,None]*np.array([1.,.995,.99]); red=np.array([196,30,38.])*np.clip(.55+.5*k,.5,1.35)[...,None]; o=white*(1-blue[...,None])+red*blue[...,None]
     t=np.clip(l/110,.25,1.5)[...,None]; o=np.where(sole[...,None]&(l<205)[...,None],np.array([176,28,36.])*(.45+.55*t),o)
     pos,_,cov=raster(pick('CHS'),W_,H_); toe=sm((-pos[...,2]-9)/5); s_=sm((1.0+.9*toe-pos[...,1])/.35)*cov*(yy<.6); s_=bl(s_,.8)[...,None]; o=o*(1-s_)+np.array([186,30,38.])*np.clip(.6+.4*l/np.median(l),.6,1.15)[...,None]*s_
+    if V26: q=np.clip(l*1.10+12,0,246); q=np.where(blue>.02,q*(1-blue)+blue*np.clip(212*(.45+.55*k),120,240),q); q=np.where(sole&(l<205),232*(.62+.38*np.clip(l/110,.25,1.1)),q); q=q*(1-s_[...,0])+s_[...,0]*226; q=246-(246-q)*.72; o=q[...,None]*np.array([1.,.998,.995])
     return np.dstack([o,T[...,3]]).clip(0,255).astype(np.uint8)
 def sock_tex():
     o_=next(o for o in L0 if 'CHT_G' in o['name']); T=native(o_,4); H_,W_=T.shape[:2]; pos,_,cov=raster(o_,W_,H_,new[id(o_)]); y=pos[...,1]; X=np.arange(W_)[None]; n=strands(H_,W_,4,(1.2,.7)); l=226*(1+.030*np.sin(X/W_*2*np.pi*58)+.016*n)*(1-.07*np.exp(-((y-22.3)/.16)**2)-.05*np.exp(-((y-21.7)/.12)**2)); o=l[...,None]*np.ones(3)
@@ -157,7 +165,7 @@ def skin_tex(h,k=1.):
 def cloth_tex():
     """wristbands: red (his right, left half) and navy (left)"""
     rng=np.random.RandomState(1); H_,W_=128,512; n=nd.gaussian_filter(rng.randn(H_,W_),.8); n/=n.std(); v_=np.linspace(-1,1,H_)[:,None]; t=np.zeros((H_,W_,3))
-    for a,b,c in((0,256,(182,34,38)),(256,512,(37,38,60))): t[:,a:b]=np.array(c,float)*(1+.05*n[:,a:b]-.22*abs(v_)**5)[...,None]
+    for a,b,c in(((0,256,(226,226,228)),(256,512,(226,226,228))) if V26 else ((0,256,(182,34,38)),(256,512,(37,38,60)))): t[:,a:b]=np.array(c,float)*(1+.05*n[:,a:b]-.22*abs(v_)**5)[...,None]
     return np.dstack([t,np.full((H_,W_),10.)]).clip(0,255).astype(np.uint8)
 def strands(H_,W_,seed,s=(7,.9)): r_=np.random.RandomState(seed); n=nd.gaussian_filter(r_.randn(H_,W_),s,mode='wrap')+.6*nd.gaussian_filter(r_.randn(H_,W_),(s[0]*2,s[1]*2.2),mode='wrap')*2; return n/n.std()
 # ---- face: the picture itself on the front, its tone carried round to the sides, painted short hair

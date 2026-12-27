@@ -1,7 +1,8 @@
 # Shared loaders for the Djokovic scripts (run from the project folder; sys.argv[1] = work folder S).
 # S/x/<player>/ : unpacked player wads;  S/Men.fig : men's skeleton;  the user's model and picture are read from Djoko\.
 import io, os, site, struct, sys, zipfile
-S=sys.argv[1]; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.append(site.getusersitepackages())
+V26='2026' in sys.argv[2:]                          # "Djoko 2026": same player, other clothes (output in S/out26)
+S=sys.argv[1]; OUT=S+('/out26' if V26 else '/out'); HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.append(site.getusersitepackages())
 sys.path[:0]=[HERE,os.path.join(HERE,'..','..','nadal','src'),os.path.join(HERE,'..','..','federer'),os.path.join(HERE,'..','..')]
 import numpy as np, cv2, scipy.ndimage as nd
 from PIL import Image
