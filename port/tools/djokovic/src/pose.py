@@ -23,7 +23,7 @@ class Body:
         T={o['tex']:dec(te[o['tex']]) for o in L}; V=[];F=[];C=[];W=[];off=0
         def own(b):
             if b in NM: return NM.index(b)
-            return NM.index('B_poignet_D') if b.endswith('_D') and fig[b][1][0]<-60 else NM.index('B_poignet_G') if b.endswith('_G') and fig[b][1][0]>60 else NM.index(next(n for n in NM if n.startswith('B_t')))
+            return NM.index('B_poignet_D') if fig[b][1][0]<-60 else NM.index('B_poignet_G') if fig[b][1][0]>60 else NM.index(next(n for n in NM if n.startswith('B_t')))
         for o in L:
             t=T[o['tex']]; q=o['U']; h,w=t.shape[:2]; c=t[(q[:,1]%1*h).astype(int)%h,(q[:,0]%1*w).astype(int)%w,:3]
             w_=np.zeros((len(o['P']),26))

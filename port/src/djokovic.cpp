@@ -35,7 +35,6 @@ static bool Is26(void* player) { return IsHim(player) && At<int>(player, 0xADC) 
 static bool IsHuman(void* player) { return At<int>(At<void*>(player, 0x74), 8) == 0; }
 
 // ---------------------------------------------------------------- hook stubs
-typedef void (*HookFn)(uint8_t* self, uint32_t* args);
 static uint8_t* g_code; static size_t g_used;
 
 static void* MakeStub(uint32_t orig, int nargs, HookFn pre, HookFn post) {
@@ -75,9 +74,9 @@ static void* MakeStub(uint32_t orig, int nargs, HookFn pre, HookFn post) {
 }
 
 // Redirects the given "call orig" instructions to a stub. Nothing is changed unless every site is what we expect.
-static bool Hook(const char* what, uint32_t orig, int nargs, HookFn pre, HookFn post, std::initializer_list<uint32_t> sites) {
+bool ModHook(const char* what, uint32_t orig, int nargs, HookFn pre, HookFn post, std::initializer_list<uint32_t> sites) {
     for (uint32_t a : sites)
-        if (*(uint8_t*)a != 0xE8 || a + 5 + *(uint32_t*)(a + 1) != orig) { Log("mod: Djokovic: %s not hooked (%x is different)", what, a); return false; }
+        if (*(uint8_t*)a != 0xE8 || a + 5 + *(uint32_t*)(a + 1) != orig) { Log("mod: %s not hooked (%x is different)", what, a); return false; }
     uint32_t to = (uint32_t)(uintptr_t)MakeStub(orig, nargs, pre, post);
     for (uint32_t a : sites) {
         DWORD prot; VirtualProtect((void*)a, 5, PAGE_EXECUTE_READWRITE, &prot);
@@ -155,6 +154,7 @@ static void RiskPost(uint8_t* p, uint32_t*) { MeterStart(p, 0x1668, 1 / g_r.medi
 // 0x996B0 stops the meter when the button is released, and centres it if it is within 0.15 of the line (with the zone active).
 static bool g_meterSet; static float g_meterOld;
 static void MeterPre(uint8_t* s, uint32_t*) {
+    DelPotroMeterPre(s);
     g_meterSet = false;
     uint8_t* p = At<uint8_t*>(s, 0x1A0); int type = At<int>(s, 0x3DC);
     if ((type != RISK && type != DROP) || At<uint8_t>(s, 0x43C) || !IsHim(p)) return;
@@ -166,12 +166,14 @@ static void MeterPre(uint8_t* s, uint32_t*) {
 static void MeterPost(uint8_t* s, uint32_t*) {
     if (g_meterSet && !At<uint8_t>(s, 0x43C)) At<float>(s, 0x440) = g_meterOld;                        // not released yet
     g_meterSet = false;
+    DelPotroMeterPost(s);
 }
 
 // ---------------------------------------------------------------- landing point
 // The button pressed is at +0x3E0; a stretched player turns it into a safe shot at +0x3DC.
 static bool CannotMiss(uint8_t* s) {
     int type = At<int>(s, 0x3E0);
+    if (DelPotroSure(s)) return true;
     if (!IsHim(At<void*>(s, 0x1A0))) return false;
     if (type == TOPSPIN) return !Is26(At<void*>(s, 0x1A0));
     if (type == SAFE) return true;
@@ -201,14 +203,15 @@ static void Scatter(uint8_t* desc, uint32_t* a) {                               
 
 // ---------------------------------------------------------------- diagnostics (TOPSPIN_SHOTLOG): every shot and where it bounced
 static float g_target[3]; static int g_solved; static uint8_t* g_flying; static float g_lastZ, g_lastX, g_lastY, g_side; static int g_flyStyle, g_flyType, g_shots;
-static void LaunchPre(uint8_t* s, uint32_t* a) { g_cur = s; g_solved = -1; NadalLaunch(s, (float*)a[0]); }
-static void SolvePre(uint8_t*, uint32_t* a) {                                                          // 0xB0850(desc, ...): trajectory to the target
+static void LaunchPre(uint8_t* s, uint32_t* a) { g_cur = s; g_solved = -1; NadalLaunch(s, (float*)a[0]); FedererLaunch(s, (float*)a[0]); DelPotroLaunch(s, (float*)a[0]); }
+static void SolvePre(uint8_t* ball, uint32_t* a) {                                                          // 0xB0850(desc, ...): trajectory to the target
     if (!g_cur) return;
+    DelPotroSolve(g_cur, ball, (float*)a[0], (int)a[3]);
     KeepIn(g_cur, (float*)a[0]);
-    memcpy(g_target, (void*)a[0], 12); g_solved = 1;
+    memcpy(g_target, (void*)a[0], 12); g_solved = 1; NadalSolve(g_cur, ball, (int)a[3]);
 }
 static void LaunchPost(uint8_t* s, uint32_t* a) {
-    g_cur = nullptr;
+    g_cur = nullptr; NadalLaunched(s); DelPotroLaunched(s, *(float*)(a[0] + 0x24));
     if (!g_shotLog) return;
     uint8_t* p = At<uint8_t*>(s, 0x1A0); uint8_t* ball = At<uint8_t*>(p, 0xAF4); uint8_t* team = At<uint8_t*>(p, 0xAF0);
     static const char* kT[] = { "safe", "topspin", "slice", "drop", "lob", "risk" };
@@ -257,6 +260,7 @@ static void BotFrame(uint8_t* p) {
     if (b.press) { b.press++; return; }
     if (n < b.start) { b.press = 1; return; }
     float off = fabsf(d) < 1 ? 75.f : d > 0 ? 75.f : -75.f;                                            // forehand or backhand, the nearest
+    static const int fixed = atoi(getenv("TOPSPIN_SHOTBOT")); if (fixed > 1) off = fixed == 2 ? 75.f : -75.f;   // 2, 3: always the same side
     if (fabsf(d - off) > 20 && fabsf(ty) < 700) At<float>(p, 8) += (d - off) * 0.3f;
 }
 int DjokovicTestBot(short& lx, short& ly) {            // 1: hold the button, 2: press A (serve, skip scenes)
@@ -273,6 +277,7 @@ static void PlayerFrame(uint8_t* p, uint32_t*) {
         if (At<uint8_t*>(team, 0x34) == At<uint8_t*>(p, 0xAEC)) FillZone(team);
     }
     NadalFrame(p);
+    DelPotroFrame(p);
     if (g_shotLog) { BallTrack(p); BotFrame(p); }
 }
 
@@ -284,15 +289,20 @@ static void StyleEntry() {
     if (memcmp(site, kOld, 6) || strcmp((const char*)*(uint32_t*)0x2FC98C, "Hewitt")) { Log("mod: Djokovic: style table is different"); return; }
     uint8_t* mem = (uint8_t*)VirtualAlloc(nullptr, 0x1000, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
     if (!mem) return;
-    char* name = (char*)mem + 0x100; strcpy(name, "Becker");
-    uint32_t* e = (uint32_t*)(mem + 0x208);                                                           // same address modulo 16 as the table
-    memcpy(e, (void*)0x2FC988, 16);                                                                   // queries and two handed backhand: Hewitt's
-    e[1] = e[2] = (uint32_t)(uintptr_t)name;                                                          // strokes, running
+    // Style 116, 117 (both Djokovics): "Becker"; 118 (Del Potro): "Gambill". Queries and two handed backhand: Hewitt's.
+    uint32_t* index = (uint32_t*)(mem + 0x300);
+    for (int i = 0; i < 3; i++) {
+        char* name = (char*)mem + 0x100 + 16 * i; strcpy(name, i < 2 ? "Becker" : "Gambill");
+        uint32_t* e = (uint32_t*)(mem + 0x208 + 16 * i);                                               // same address modulo 16 as the table
+        memcpy(e, (void*)0x2FC988, 16);
+        e[1] = e[2] = (uint32_t)(uintptr_t)name;                                                       // strokes, running
+        index[i] = ((uint32_t)(uintptr_t)e - 0x2FC988) >> 4;                                           // index of e (wraps)
+    }
     uint8_t* s = mem;
     auto b = [&](std::initializer_list<int> l) { for (int x : l) *s++ = (uint8_t)x; };
     auto d = [&](uint32_t v) { memcpy(s, &v, 4); s += 4; };
-    b({ 0x83, 0xF9, kStyle - 100, 0x74, 0x05, 0x83, 0xF9, kStyle26 - 100, 0x75, 0x0F, 0x81, 0xFA }); d(0x2FC988);   // cmp ecx,16; je +5; cmp ecx,17; jne A; cmp edx,2FC988h
-    b({ 0x75, 0x07, 0xB9 }); d(((uint32_t)(uintptr_t)e - 0x2FC988) >> 4);                              // jne A; mov ecx,index of e (wraps)
+    b({ 0x83, 0xF9, 16, 0x72, 0x16, 0x83, 0xF9, 18, 0x77, 0x11, 0x81, 0xFA }); d(0x2FC988);            // cmp ecx,16; jb A; cmp ecx,18; ja A; cmp edx,2FC988h
+    b({ 0x75, 0x09, 0x8B, 0x0C, 0x8D }); d((uint32_t)(uintptr_t)(index - 16));                         // jne A; mov ecx,[index+ecx*4-64]
     b({ 0xEB, 0x06, 0x3B, 0xCB, 0x7C, 0x02, 0x33, 0xC9, 0xE9 }); d((uint32_t)(uintptr_t)(site + 6) - (uint32_t)(uintptr_t)(s + 4));   // jmp B; A: old code; B: jmp back
     DWORD prot; VirtualProtect(site, 6, PAGE_EXECUTE_READWRITE, &prot);
     site[0] = 0xE9; *(int32_t*)(site + 1) = (int32_t)(mem - (site + 5)); site[5] = 0x90;
@@ -312,19 +322,20 @@ void DjokovicInstall() {
         fclose(f);
     }
     bool nadal = NadalInstall(g_shotLog);                                                             // nadal.cpp: uses the launch and frame hooks
-    if (!g_on && !nadal && !g_shotLog) return;
-    if (g_on) StyleEntry();
+    bool delpo = DelPotroInstall();                                                                    // delpotro.cpp: uses the frame hook
+    if (!g_on && !nadal && !delpo && !g_shotLog) return;
+    if (g_on || delpo) StyleEntry();
     int n = 0;
-    n += Hook("shot settings", 0x947C0, 1, nullptr, ShotConfig, { 0x9C4F4 });
-    n += Hook("serve settings", 0x941F0, 1, nullptr, ServeConfig, { 0x9E5ED });
-    n += Hook("zone events", 0xAA6D0, 2, nullptr, ZoneEvent, { 0xA5482, 0xA54DA, 0xB4259 });
-    n += Hook("player frame", 0xA5AE0, 0, nullptr, PlayerFrame, { 0xA64E7, 0xA6D34 });
-    n += Hook("drop meter", 0x9C0F0, 3, DropPre, DropPost, { 0x9D60F });
-    n += Hook("risk meter", 0x9C2B0, 3, RiskPre, RiskPost, { 0x9D5E0 });
-    n += Hook("meter release", 0x996B0, 0, MeterPre, MeterPost, { 0x9CAEA });
-    n += Hook("mishit", 0xA2940, 0, nullptr, Shank, { 0xA526B });
-    n += Hook("scatter", 0xA2E50, 1, nullptr, Scatter, { 0xA3EE2 });
-    n += Hook("launch", 0xA3E50, 1, LaunchPre, LaunchPost, { 0xA4D62, 0xA4E96, 0xA4FE9, 0xA5162 });
-    n += Hook("trajectory", 0xB0850, 4, SolvePre, nullptr, { 0xA3AEC, 0xA3B1A, 0xA3D2C, 0xA3DA5, 0xA3E04, 0xA3E32, 0xA45A6, 0xA4683, 0xA48D4, 0xA490F, 0xA4ADB, 0xA4BA2, 0xA5879 });
+    n += ModHook("shot settings", 0x947C0, 1, nullptr, ShotConfig, { 0x9C4F4 });
+    n += ModHook("serve settings", 0x941F0, 1, nullptr, ServeConfig, { 0x9E5ED });
+    n += ModHook("zone events", 0xAA6D0, 2, nullptr, ZoneEvent, { 0xA5482, 0xA54DA, 0xB4259 });
+    n += ModHook("player frame", 0xA5AE0, 0, nullptr, PlayerFrame, { 0xA64E7, 0xA6D34 });
+    n += ModHook("drop meter", 0x9C0F0, 3, DropPre, DropPost, { 0x9D60F });
+    n += ModHook("risk meter", 0x9C2B0, 3, RiskPre, RiskPost, { 0x9D5E0 });
+    n += ModHook("meter release", 0x996B0, 0, MeterPre, MeterPost, { 0x9CAEA });
+    n += ModHook("mishit", 0xA2940, 0, nullptr, Shank, { 0xA526B });
+    n += ModHook("scatter", 0xA2E50, 1, nullptr, Scatter, { 0xA3EE2 });
+    n += ModHook("launch", 0xA3E50, 1, LaunchPre, LaunchPost, { 0xA4D62, 0xA4E96, 0xA4FE9, 0xA5162 });
+    n += ModHook("trajectory", 0xB0850, 4, SolvePre, nullptr, { 0xA3AEC, 0xA3B1A, 0xA3D2C, 0xA3DA5, 0xA3E04, 0xA3E32, 0xA45A6, 0xA4683, 0xA48D4, 0xA490F, 0xA4ADB, 0xA4BA2, 0xA5879 });
     Log("mod: Djokovic's rules %s, %d of 11 hooks", g_on ? "on" : "off", n);
 }

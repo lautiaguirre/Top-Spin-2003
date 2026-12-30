@@ -1,5 +1,5 @@
-# PLAYER SELECT pictures (big Vignette1 256x256, small VignetteVisage 64x64) of Nadal, Djoko Prime and Djoko 2026, made from their game models.
-#   python port\tools\retratos\retratos.py <work folder> [nadal prime 2026] [-draft]     (from the project folder)
+# PLAYER SELECT pictures (big Vignette1 256x256, small VignetteVisage 64x64) of Nadal, Djoko Prime, Djoko 2026 and Del Potro, made from their game models.
+#   python port\tools\retratos\retratos.py <work folder> [nadal prime 2026 delpo] [-draft]     (from the project folder)
 #   -> port\tools\nadal\assets, port\tools\djokovic\assets, assets2026: Vignette1.png, VignetteVisage.png; instalar.py puts them in the game.
 import os, sys
 HERE=os.path.dirname(os.path.abspath(__file__)); T=os.path.dirname(HERE); W=sys.argv[1]; ARG=sys.argv[2:]; os.makedirs(W,exist_ok=True)
@@ -12,7 +12,7 @@ import base as b, numpy as np, importlib.util
 from PIL import Image
 from render import render
 sp=importlib.util.spec_from_file_location('retpose',HERE+'/pose.py'); po=importlib.util.module_from_spec(sp); sp.loader.exec_module(po)
-WHO={'nadal':os.path.join(T,'nadal','assets'),'prime':os.path.join(T,'djokovic','assets'),'2026':os.path.join(T,'djokovic','assets2026')}
+WHO={'nadal':os.path.join(T,'nadal','assets'),'prime':os.path.join(T,'djokovic','assets'),'2026':os.path.join(T,'djokovic','assets2026'),'delpo':os.path.join(T,'delpotro','assets')}
 def load(d):
     L,te=b.objs(d+'/PlayerLod00.ooo',d+'/Tex.pak'); K=[]; seen=set()
     for o in L:
@@ -34,7 +34,14 @@ def crossed():
     p.arm_('D',(-.10,-.90,-.42),(.90,.10,-.42),(.96,.03,.30),(.05,.95,.2),curl=26,claw=62,cl=-9)
     p.arm_('G',(.08,-.80,-.62),(-.92,.02,-.38),(-.95,.12,.32),(.15,.95,.1),curl=16,claw=20,cl=-9)
     return p
+def upright():
+    """Del Potro: the racket upright beside the head, as he waits for the forehand; the other arm down"""
+    p=po.Pose(b.fig); ax=(-.10,.985,-.08)
+    p.arm_('G',(.17,-1,.12),(.05,-1,-.2),(.02,-1,-.18),(-.25,-.1,-1),curl=28,claw=12,cl=-8)
+    p.arm_('D',(-.30,-.93,.05),(-.18,.30,-.93),(-.05,.25,-.96),ax,curl=68,claw=38,cl=-5)
+    return p.racket('D',ax)
 def build(w):
+    if w=='delpo': return upright().turn(-14,2,2).lean(0,18)
     if w=='nadal': return shoulder('G').turn(12,3,3).lean(0,-26)
     if w=='prime': return shoulder('D').turn(-12,3,-3).lean(0,26)
     return crossed().turn(12,3,2).lean(0,-24)

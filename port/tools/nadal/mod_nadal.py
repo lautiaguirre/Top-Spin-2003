@@ -193,13 +193,23 @@ potencia_latigazo = 1.15
 corrida_metros = 3.5
 # Velocidad (metros por segundo) a la que todavia venia corriendo justo antes de pegarle (si llega estirado vale igual).
 apuro = 2.5
+# Tiro fuerte de drive de Nadal (R2 / RT) con mas top spin (el de reves y las voleas no cambian). Rige entero si suelta en la zona naranja y baja en proporcion cuanto mas lejos suelta.
+# Cuanto gira de mas la pelota (1 = como siempre).
+efecto_riesgo = 1.4
+# Cuanto mas rapido cae en el aire (1 = como siempre).
+caida_riesgo = 1.15
+# Cuanto mas empinada sale del pique (1 = como siempre; 1.2 = pica cerca de un quinto mas alto).
+pique_riesgo = 1.2
+# Cuanto peor sale la respuesta del rival con un R2 perfecto: 0.12 = 12 % mas lenta y menos precisa (0 = nada).
+respuesta_peor = 0.12
 '''.replace('\n', '\r\n').encode('ascii')
 
 
-def rule_files(new):
+def rule_files(new, adb):
     import moves as mv
     ids = sorted(new[i] for i in mv.LASSO + mv.CLAY)
-    m.write(FILES[-2], b'Nadal: estilo de juego propio (golpes y corrida)\r\nlatigo = ' + ' '.join(map(str, ids)).encode() + b'\r\n')
+    m.write(FILES[-2], b'Nadal: estilo de juego propio (golpes y corrida)\r\nlatigo = ' + ' '.join(map(str, ids)).encode()
+            + b'\r\ndrive = ' + ' '.join(map(str, sorted({x[0] for x in mv.drives(adb)[0]}))).encode() + b'\r\n')
     m.write(FILES[-1], REGLAS)
 
 
@@ -212,7 +222,7 @@ def moves():
     art, new = mv.build_art(p.data(names['Player.art']), p.data(names['Player.evx']))
     adb = mv.build_adb(p.data(names['Player.adb']), new)
     m.write(rel, fe.rebuild(rd(base(rel)), {names['Player.art']: art, names['Player.adb']: adb}))
-    rule_files(new)
+    rule_files(new, adb)
 
 
 if __name__ == '__main__':

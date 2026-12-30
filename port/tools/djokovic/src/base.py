@@ -22,9 +22,9 @@ def unpack(nm,files=('PlayerLod00.ooo','PlayerLod01.ooo','Tex.pak')):
             Q=Pak(fh,0)
             for f in files: open(d+'/'+f,'wb').write(Q.data(Q.find(f)[1]))
     return d
-def model():
+def model(path='Djoko/Djoko 3D.zip'):
     """The file holds two bodies (front and back view side by side): the one that faces forward, height 1, feet at 0, front = +z."""
-    z=zipfile.ZipFile('Djoko/Djoko 3D.zip'); _,ns=parse(z.read(next(n for n in z.namelist() if n.endswith('.fbx'))))
+    z=zipfile.ZipFile(path); _,ns=parse(z.read(next(n for n in z.namelist() if n.endswith('.fbx'))))
     g=[c for n in ns if n[0]=='Objects' for c in n[2] if c[0]=='Geometry'][0]; get=lambda k:[c for c in g[2] if c[0]==k][0][1][0]
     V=np.array(get('Vertices')).reshape(-1,3); I=np.array(get('PolygonVertexIndex')); assert (I[2::3]<0).all(); I[2::3]=~I[2::3]; F=I.reshape(-1,3); v=np.stack([V[:,0],V[:,2],-V[:,1]],1)
     k=v[:,0]<0; assert (k[F].all(1)|~k[F].any(1)).all(); F=(np.cumsum(k)-1)[F[k[F].all(1)]]; v=v[k]; v[:,1]-=v[:,1].min(); v/=v[:,1].max()

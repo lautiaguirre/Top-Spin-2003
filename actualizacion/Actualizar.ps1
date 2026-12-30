@@ -1,4 +1,4 @@
-﻿# Pone "Top Spin (PC)" en la última versión, desde la versión con Federer, la de Nadal o la de Djokovic.
+﻿# Pone "Top Spin (PC)" en la última versión, desde cualquiera de las anteriores (Federer en adelante).
 #   Doble clic en Actualizar.bat, o:  powershell -ExecutionPolicy Bypass -File Actualizar.ps1 -Carpeta "D:\Top Spin (PC)"
 # Los .bin traen solo lo nuevo; el resto se toma de los archivos que ya están en esa carpeta (formato: port\tools\make_update.py).
 # Primero arma y comprueba todo en memoria. Si algo no coincide, no toca nada. Guarda lo anterior en "respaldo <fecha>".
@@ -61,7 +61,10 @@ public class TopSpinUpdate
         int made = Paths.IndexOf(rel);                  // already built by the previous step
         if (made < 0 && !File.Exists(p)) throw new Exception("Falta el archivo " + rel);
         byte[] d = made < 0 ? File.ReadAllBytes(p) : Contents[made];
-        if (!Same(wad ? Content(d) : Sha(d), want)) throw new Exception("El archivo " + rel + " no es el de una versión conocida.");
+        bool ok;
+        try { ok = Same(wad ? Content(d) : Sha(d), want); }
+        catch (Exception) { ok = false; }               // damaged file
+        if (!ok) throw new Exception("El archivo " + rel + " no es el de una versión conocida.");
         return d;
     }
 
@@ -234,7 +237,8 @@ try {
     $pasos = @(
         @('nadal.bin', 'override\nadal_moves.txt'),
         @('djokovic.bin', 'override\djokovic_reglas.txt'),
-        @('djoko2026.bin', 'override\nadal_reglas.txt')
+        @('djoko2026.bin', 'override\nadal_reglas.txt'),
+        @('delpotro.bin', 'override\delpotro_reglas.txt')
     )
     $faltan = @($pasos | Where-Object { -not (Test-Path -LiteralPath (Join-Path $Carpeta $_[1])) } | ForEach-Object { $_[0] })
     if (-not $faltan) { Write-Host 'Esta carpeta ya tiene la última versión. No hace falta actualizar.' -ForegroundColor Green; exit 0 }

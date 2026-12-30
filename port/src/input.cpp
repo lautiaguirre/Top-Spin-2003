@@ -476,6 +476,8 @@ static DWORD __stdcall X_XInputGetState(HANDLE h, XboxState* out)
     if (!PhysState(port, g) && !(ConnectedMask() & (1u << port))) return ERROR_DEVICE_NOT_CONNECTED;
     if (port == 0) Keyboard(g);   // the keyboard adds to the controller on port 1
     Script(g, port);
+    void DelPotroPad(int port, uint8_t* buttons);
+    DelPotroPad(port, g.bAnalogButtons);   // delpotro.cpp: takes the second RT / R2 press
     if (memcmp(&g, &g_lastPad[port], sizeof g) != 0) { g_packet[port]++; g_lastPad[port] = g; }
     out->dwPacketNumber = g_packet[port];
     out->Gamepad = g;

@@ -2,7 +2,8 @@
 #   python port\tools\make_update.py <folder with the last published version> <actualizacion\name.bin>
 # The published version = a copy of an older "Top Spin (PC)" brought up to date with actualizacion\Actualizar.ps1.
 # Afterwards add the package and its marker file to $pasos in Actualizar.ps1. Published packages are never rebuilt:
-# nadal.bin (Federer -> Nadal), djokovic.bin (Nadal -> Djokovic), djoko2026.bin (Djokovic -> 2026-12-27).
+# nadal.bin (Federer -> Nadal), djokovic.bin (Nadal -> Djokovic), djoko2026.bin (Djokovic -> 2026-12-27),
+# delpotro.bin (-> 2026-12-30).
 # The package holds only what is new. Everything that comes from the game is a reference ("copy N bytes from offset X")
 # to files the player already has, compared after decompressing the PAM-ZLB blocks. Actualizar.ps1 applies it.
 #
@@ -25,8 +26,10 @@ B = 8                 # match unit
 MIN = 16              # shorter matches are not worth an op
 
 PLAYERS = 'override/Media/Wads/Players/'
-# other files a new player is built on: Djoko 2026 = the same model as Djokovic
-EXTRAS = {PLAYERS + 'Houston00.wad': [PLAYERS + 'Robredo00.wad'], PLAYERS + 'Houston01.wad': [PLAYERS + 'Robredo00.wad']}
+# other files a new player is built on: Djoko 2026 = the same model as Djokovic; Del Potro = the disc's Robredo body
+BODY = 'game/Media/Wads/Players/Robredo00.wad'
+EXTRAS = {PLAYERS + 'Houston00.wad': [PLAYERS + 'Robredo00.wad'], PLAYERS + 'Houston01.wad': [PLAYERS + 'Robredo00.wad'],
+          PLAYERS + 'Gambill00.wad': [BODY], PLAYERS + 'Gambill01.wad': [BODY]}
 
 
 def rd(p):

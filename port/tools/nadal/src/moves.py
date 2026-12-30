@@ -154,3 +154,20 @@ def build_adb(d, new):
     print('  drives sin látigo (de otros estilos):', left)
     print('  Player.adb: %d reglas nuevas de Nadal, %d compartidas' % (len(extra), added))
     return bytes(out) + b''.join(extra)
+
+
+def drives(d):
+    """Ids of the animations of every forehand that is not a volley (or a smash or a serve), from a finished Player.adb."""
+    W = lambda o: struct.unpack_from('<I', d, o)[0]
+    T = lambda o, n: d[o:o + n].split(b'\0')[0].decode('latin1')
+    nc, nv, nr, nf, rs = W(0x18), W(0x1C), W(0x28), W(0x24), W(0x2C)
+    o = 0x34 + 44 * nc
+    vals = [T(o + 40 * i + 4, 36) for i in range(nv)]; o += 40 * nv
+    F = {T(o + 44 * i, 32): (W(o + 44 * i + 36), W(o + 44 * i + 40)) for i in range(nf)}; o += 44 * nf
+    name = lambda r, f: {vals[x] for x in struct.unpack_from('<%di' % (F[f][1] // 4), d, r + F[f][0]) if x != -1}
+    fore, rest = set(), set()
+    for r in range(o, o + nr * rs, rs):
+        if 'Shoot' in name(r, 'Action'):
+            aid = struct.unpack_from('<i', d, r + F['AnimationId'][0])[0]
+            (fore if name(r, 'Type') == {'Forehand'} and 'Baseline' in name(r, 'Qualifier') else rest).add((aid, tuple(sorted(name(r, 'Type'))), tuple(sorted(name(r, 'Qualifier')))))
+    return fore, rest

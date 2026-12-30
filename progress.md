@@ -944,3 +944,73 @@ HECHO (en `port\bin\override` y en `Top Spin (PC)`; sólo cambia `GameIni.wad`; 
   `portrait()` de `nadal\src\art.py` y `djokovic\src\art.py` son los viejos: no copiar sus Vignette*.png a `assets\`.
 - Textura por lote: ojos de Nadal = segunda textura del objeto; cuerdas de la raqueta = segunda textura, recortada por alfa.
 VERIFICADO: una pasada por el selector del juego (grilla y los tres en grande), sin cierres. `mod_djokovic.py` no se volvió a correr entero.
+
+## Sesión 2026-12-30: Juan Martín del Potro (modelo, altura y golpes propios)
+HECHO (en `port\bin\override` y en `Top Spin (PC)`; lo reemplazado está en `port\bin\respaldo_antes_delpotro\`):
+- `port\tools\delpotro\mod_delpotro.py [--undo]`: va ÚLTIMO (después de Federer, Nadal y Djokovic). Reemplaza a Gambill (Gambill00/01, las dos
+  ropas): modelo y texturas del usuario (`src\delpo.py`), retrato (raqueta vertical al lado de la cabeza), ficha con 198 cm y Style 105 -> 118.
+  Estrellas y atributos: sin cambios (el usuario los va a definir). El umpire ya no dice "Gambill".
+- Altura 1,98 (`port\src\delpotro.cpp`, `override\delpotro_reglas.txt`, línea `altura`): agranda el esqueleto (x 1,07) después de `0x60190` y también
+  la distancia y la altura del punto de contacto (`0x5DF50`, `0x5DEB0`), para que raqueta y pelota coincidan. No es el escalado viejo del dibujo.
+- Golpes propios medidos en el video (`src\moves.py`, `src\saque.py`; 107 animaciones nuevas, estilo "Gambill" sólo de él): derecha con raqueta
+  alta y armado lejos del cuerpo, bajada tardía y final sobre el hombro izquierdo; derecha a la carrera que termina por encima de la cabeza;
+  revés a dos manos con final arriba de la oreja derecha; saque con más flexión, brazo izquierdo sostenido y pierna derecha hacia atrás; corrida
+  erguida de zancada larga, con la raqueta alta a dos manos cuando va hacia su derecha. La pose del contacto no se toca.
+- Quedan los originales de Gambill/comunes: slice, voleas, smash, globos y dejadas, y el juego en polvo de ladrillo al deslizarse.
+- `src\ver.py <S> salida.png <giros> <ids>` dibuja original y nuevo. `djokovic\src\pose.py`: corregido el brazo que se veía estirado en los dibujos.
+VERIFICADO: una sola corrida (`zz_delpo_golpes`, 46 s, la cortó el usuario) contra Sampras: 3 de 3 ganchos, escala 1,070, sin cierres.
+PENDIENTE (lo prueba el usuario): repeticiones, menú, carrera, polvo de ladrillo, revés y derecha a la carrera en el juego, contacto de cerca.
+
+## Sesión 2026-12-30: Federer, volea con R2 25 % más fuerte y saque de 5 estrellas
+- `stats.py`: Serve 10 (antes 9) con sus subatributos; Forehand sigue en 9. Instalado en las dos copias.
+- `federer.cpp`, `FedererLaunch` (la llama `LaunchPre` de djokovic.cpp): si pulsó RT/R2 y el golpe es volea, la velocidad se multiplica por
+  `kPowerVolley` = 1.25. Volea = la regla de animación tiene `<Qualifier>=<Volley>` (id en 0x40CAC8; Smash 0x40CB78, Baseline 0x40CA18).
+  Si llega tan estirado que el juego lo cambia por una devolución de emergencia (pace -1), no se aplica.
+- CAMBIÓ cómo se lo reconoce: Backhand = Volley = Serve > Forehand (Style 101). El registro dice una vez por jugador "mod: style 101 ... Federer".
+VERIFICADO (par_20261230_154311, 2 partidos de 65 s con el bot en la red): reconoce a Federer y no a Sampras; 34,0 -> 42,5 (177 km/h), sin
+cierres. Las que picaron afuera fueron soltadas fuera de la zona del medidor. El saque recortado sigue sin verse en partido con una persona.
+- Para probar a cualquiera sin pasar por el menú: el launchdata sólo guarda nombres (0x40C y 0x43C, ej. `ChangXX00`).
+
+
+## Sesión 2026-12-30: R2 de Nadal con más top spin
+
+- `port/src/nadal.cpp` (`NadalSolve`, `NadalLaunched`, `Answer`), llamado desde `SolvePre` y `LaunchPost` de `djokovic.cpp`. Solo tiros con efecto RISK de Nadal (Style 102).
+- El efecto RISK de la pelota (ball+0x2B4, índice 5) se cambia solo durante el lanzamiento y después se restaura: +0x68 giro x1.40, +0x08 caída x1.15, +0x20/+0x24 ángulo del pique x1.20. Medido: pique de unos 125 cm a unos 150 cm (pocos tiros por caso, con mucha variación).
+- Respuesta del rival: 12% menos de velocidad y 12% más de dispersión con R2 perfecto. Si el rival llega estirado (pace -1) el juego no usa la velocidad: se abre el ángulo de salida (pace[7]) para que la pelota salga más lenta a la misma distancia.
+- Proporción: medidor a 0.15 o menos de la línea = 100%; baja lineal hasta 0 en los extremos.
+- Se ajusta en `override/nadal_reglas.txt`: `efecto_riesgo`, `caida_riesgo`, `pique_riesgo`, `respuesta_peor`. El texto sale de `REGLAS` en `tools/nadal/mod_nadal.py`.
+- Sin comprobar: que la repetición muestre el mismo pique (no se tocó ese camino).
+- La DLL de `Top Spin (PC)` se compiló en una carpeta privada con el doble R2 de Del Potro apagado, porque estaba a medio hacer; las fuentes de `port/src` no tienen ese cambio. Respaldo: `tools/nadal/backup/antes_topspin/`.
+
+## Sesión 2026-12-30: Del Potro, brazos, estrellas y doble R2
+HECHO (en `port\bin\override` y en `Top Spin (PC)`; lo reemplazado está en `port\bin\respaldo_antes_doble_r2\`):
+- Brazos: la cinemática inversa cuadro por cuadro daba saltos de hasta 180° en codo y muñeca. `src\brazos.py` resuelve toda la animación junta
+  (Gauss-Newton con suavidad) y clava la pose del contacto. `src\moves.py` pasó a llamarse `src\golpes.py` (chocaba con el de Nadal en paralelo).
+  Medido en las 107: giro máximo por cuadro igual o menor que en las originales; la raqueta se corre 0,3 cm como mucho en el contacto.
+- Ficha: derecha 10, revés 6, saque 8, volea 6; MoveSpeed / AccelSpeed / Endurance copiados de Federer. El menú llega a 5 estrellas: las 2 que faltan
+  de derecha van en `delpotro_reglas.txt` (`estrellas_derecha`: +10 % de velocidad y la mitad del error en tiros comunes de derecha).
+- `port\src\delpotro.cpp`: R2 x1,10 de derecha y x0,80 de revés (`delpotro_moves.txt` = animaciones de revés). Doble R2: al soltar el primero en la zona
+  naranja la barra vuelve a correr (gancho del dibujo en 0x9CAE3) y se toca R2 de nuevo; `input.cpp` le esconde ese toque al juego. Los dos perfectos:
+  x1,40 y no puede errar; si no, suma en proporción. La máquina lo intenta con `maquina_doble`.
+- El juego baja la velocidad si no hay trayectoria que pase la red y entre (x0,9 por reintento, y también dentro del cálculo con flags 0x601): sin arreglo,
+  el x1,40 salía a 221 km/h. `DelPotroSolve` le da más caída a la pelota (+0x08 del efecto "risk") sólo durante su tiro.
+- Pruebas: TOPSPIN_DELPOBOT=1 (los dos perfectos) o 2 (segundo toque variado); TOPSPIN_SHOTBOT=2 / 3 = pegarle siempre del mismo lado.
+VERIFICADO (partidos de 52 s con bot contra Sampras): 10 de 11 R2 a la velocidad pedida (uno, 245 de 273 km/h); los dobles perfectos que registraron pique, todos adentro.
+PENDIENTE: probarlo con el control real (segundo toque a mano), doble R2 perfecto de revés, la máquina manejando a Del Potro, saque y corridas a la vista.
+
+
+## Sesión 2026-12-30: el top spin extra de Nadal es solo de drive
+- `NadalSolve` mira la animación del golpe (player+0x548): tiene que estar en `drive = ...` de `override/nadal_moves.txt` (302 animaciones; las escribe `mod_nadal.py` con `moves.drives()`: Shoot + Forehand + Baseline de Player.adb). Revés, voleas y smash quedan como el original, sin penalizar la respuesta.
+- Probado con bot: los drives llevan el efecto y los reveses no. Respaldo: `tools/nadal/backup/antes_solo_drive/`.
+- La DLL de `Top Spin (PC)` se compiló en privado sin la línea de velocidad (+0x854) de `DelPotroFrame`, que la otra sesión todavía estaba ajustando. `port/bin/TopSpinCore.dll` es la anterior: falta recompilarla desde `port/src`.
+
+## Sesión 2026-12-30: Del Potro corría más rápido que Federer
+HECHO (en `port\bin` y en `Top Spin (PC)`; lo reemplazado está en `port\bin\respaldo_antes_velocidad\`):
+- Causa 1: sus pasos avanzan 7 % más (`STRIDE` en golpes.py) y el avance de la animación es lo que mueve al jugador.
+- Causa 2: los demás arrancan con un clip propio (422, 438, 441, 446, 452, 461, 468, 473 = id de la corrida - 1), que el juego encuentra por la lista de
+  transiciones de cada animación. Sus corridas son nuevas, no están en esas listas, y salía de parado a velocidad máxima.
+- `delpotro.cpp`, `Speed()`: multiplica el ritmo de reproducción (jugador+0x854, lo calcula 0xA5AE0 con MoveSpeed y el cansancio) por velocidad / 1,07 y
+  por la curva de arranque medida a Federer. `delpotro_reglas.txt`: `velocidad = 0.97`. `delpotro_moves.txt`: pasos, corridas, corridas_rectas.
+VERIFICADO (bot contra Federer): a fondo 655 cm/s contra unos 674 calculados de Federer; de costado el arranque es parecido al de él.
+PENDIENTE: hacia adelante y atrás sale más rápido que Federer en los primeros 0,2 s (330-430 cm/s contra 30-75). Las corridas propias de Nadal
+(741, 742) y Djokovic (529, 532) tampoco tienen clip de arranque: no se midió cuánto los acelera.

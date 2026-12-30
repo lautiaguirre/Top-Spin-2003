@@ -1,7 +1,7 @@
 # Federer's attributes (Db.wad, record ChangXX), 0-10; the menu shows value / 2 stars. Only his record is touched; running it twice is harmless.
 #   python port\tools\federer\stats.py            port\bin\override   (mod_djokovic.py also calls it, because it rebuilds Db.wad)
 #   python port\tools\federer\stats.py --pc       "Top Spin (PC)\override" too
-# port\src\federer.cpp recognises him by Backhand = Volley, both above Forehand = Serve (both 9): CHANGE BOTH FILES TOGETHER.
+# port\src\federer.cpp recognises him by Backhand = Volley = Serve, all above Forehand: CHANGE BOTH FILES TOGETHER.
 import os, re, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
@@ -10,7 +10,8 @@ import mod_federer as fe
 
 REL = os.path.join('Media', 'Wads', 'Db.wad')
 ATTR = {
-    'Forehand': 9, 'Serve': 9,                                                 # as they were (4 stars)
+    'Forehand': 9,                                                             # as it was (4 stars)
+    'Serve': 10, 'ServePower': 10, 'ServeAccuracy': 10, 'ServeAngle': 10, 'ServeFx': 9, 'ServeMastery': 10,
     'Backhand': 10, 'BackhandPower': 10, 'BackhandAccuracy': 10, 'BackhandAngle': 10, 'BackhandFx': 9,
     'Volley': 10, 'VolleyPower': 10, 'VolleyAccuracy': 10, 'VolleyAngle': 10, 'VolleyFx': 10, 'VolleyMastery': 10,
 }

@@ -10,7 +10,7 @@ import mod_player_name as m
 import mod_federer as fe
 REL = os.path.join('Media', 'Wads', 'GameIni.wad')
 WHO = {'TukurXX00': os.path.join(T, 'nadal', 'assets'), 'Robredo00': os.path.join(T, 'djokovic', 'assets'),
-       'Houston00': os.path.join(T, 'djokovic', 'assets2026')}
+       'Houston00': os.path.join(T, 'djokovic', 'assets2026'), 'Gambill00': os.path.join(T, 'delpotro', 'assets')}
 
 
 def install(folder):

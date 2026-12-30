@@ -1,17 +1,44 @@
-// Federer mod (tools\federer): his serve never goes out because of where it is aimed (wide, over the centre line or deep).
+// Federer mod (tools\federer): his power volley (RT / R2) is 25% faster, and his serve never goes out because of where it is aimed (wide, over the centre line or deep).
 // The game lets the aim go up to 10% past the lines of the service box. The only miss left is the power serve (RT / LT) released
 // badly: 0x9ED70 then replaces the length of the target itself (long, or into the net) after this hook.
 // He shares the Style attribute (101) with Sampras, so he is recognised by the attributes tools\federer\stats.py gives him:
-// Backhand = Volley, both above Forehand = Serve. CHANGE BOTH FILES TOGETHER.
+// Backhand = Volley = Serve, all above Forehand. CHANGE BOTH FILES TOGETHER.
 #include "core.h"
+#include "nadal.h"
 #include <math.h>
 #include <string.h>
+
+static const float kPowerVolley = 1.25f;               // pace of his RT / R2 volley, 1 = the game's
 
 template <class T> static T& At(void* p, int off) { return *(T*)((uint8_t*)p + off); }
 
 static bool IsFederer(uint8_t* p) {
     float fh = At<float>(p, 0xA44), bh = At<float>(p, 0xA58), volley = At<float>(p, 0xA6C), serve = At<float>(p, 0xA80);
-    return At<int>(p, 0xADC) == 101 && fabsf(bh - volley) < 0.01f && fabsf(fh - serve) < 0.01f && bh > fh + 0.02f;
+    if (At<int>(p, 0xADC) != 101) return false;
+    bool his = fabsf(bh - volley) < 0.01f && fabsf(bh - serve) < 0.01f && bh > fh + 0.02f;
+    static uint8_t* seen[4]; static int n;
+    bool known = n >= 4;
+    for (int i = 0; i < n; i++) if (seen[i] == p) known = true;
+    if (!known) { seen[n++] = p; Log("mod: style 101, forehand %.2f backhand %.2f volley %.2f serve %.2f: %s", fh, bh, volley, serve, his ? "Federer" : "not Federer"); }
+    return his;
+}
+
+// The stroke's animation rule (Player.adb) is a volley: same test as the game (0x97FB0 with 0x40CAC8 = "<Qualifier>=<Volley>").
+static bool IsVolley(uint8_t* s) {
+    uint8_t* cur = ((uint8_t*(__thiscall*)(void*))At<void*>(At<void*>(s, 0), 0xC))(s);
+    uint8_t* rule = cur ? At<uint8_t*>(cur, 8) : nullptr;
+    if (!rule) return false;
+    int n = At<int>(rule, 0x58), *q = At<int*>(rule, 0x54);
+    for (int i = 0; q && i < n && i < 64; i++) if (q[i] == *(int*)0x40CAC8) return true;
+    return false;
+}
+void FedererLaunch(uint8_t* s, float* pace) {          // before every shot (0xA3E50), from the launch hook of djokovic.cpp
+    uint8_t* p = At<uint8_t*>(s, 0x1A0);
+    const int RISK = 5;                                // button at +0x3E0; a stretched player turns it into a safe shot at +0x3DC
+    if (!p || !IsFederer(p) || (At<int>(s, 0x3E0) != RISK && At<int>(s, 0x3DC) != RISK)) return;
+    if (*pace <= 0 || !IsVolley(s)) return;            // -1: emergency return, the game does not use the pace
+    float old = *pace; *pace *= kPowerVolley;
+    Log("mod: Federer's power volley, pace %.1f -> %.1f", old, *pace);
 }
 
 // v inside [30 cm, edge - 30 cm] on the side of the box, given by the middle of the aiming area (lo, hi)
